@@ -39,11 +39,10 @@ nav{flex-wrap:wrap;justify-content:flex-end}
 .menuList button{width:100%;padding:13px 16px;font-family:AggieArcade,system-ui;letter-spacing:.6px;background:#201124cc;border:1px solid #ffffff38;box-shadow:0 4px #110615;color:#fff8ed}
 .menuList button.primary{background:#66001f;border:2px solid #fff4dc;box-shadow:0 4px #370013}
 .archiveList{display:grid;gap:8px;max-height:260px;overflow-y:auto;margin:6px 0 14px}
-.archiveRow{display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:10px;padding:9px 10px;background:#ffffff0f;border:1px solid #ffffff26;font-family:AggieArcade,system-ui;font-size:12px}
-.archiveDate{color:#d8c4ce;text-align:left}
-.archiveDots{display:flex;gap:4px;justify-content:center}
-.archiveDots i{width:10px;height:10px;border-radius:2px;border:1px solid}
-.archiveScore{color:#ffda84;text-align:right}
+.archiveRow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;background:#ffffff0f;border:1px solid #ffffff26;border-radius:0;font:400 14px AggieArcade,system-ui;color:#ffda84}
+.archiveRow:hover,.archiveRow:focus-visible{border-color:#ffda84;background:#681632}
+.archiveDate{color:#fff8ed;text-align:left}
+.archiveDate small{display:block;font:400 12px system-ui;letter-spacing:0;color:#d8c4ce;margin-top:4px}
 .archiveEmpty{font-size:13px;color:#d8c4ce;margin:12px 0 18px}
 .settingsModal{text-align:left}
 .settingsModal small,.settingsModal h2{display:block;text-align:center}

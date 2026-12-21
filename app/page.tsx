@@ -1,5 +1,6 @@
 'use client'
 import {useEffect,useRef,useState} from 'react'
+import {getDailyInfo,pastGames,questionsFor} from './daily'
 import {scene} from './scene'
 const tiers=['Fish','Sophomore','Junior','Senior','Reveille'],gain=[10,30,60,85,100],colors=['#fff','#7cf2af','#78caff','#df93ff','#ffc955']
 const tierTaglines=[
@@ -10,16 +11,6 @@ const tierTaglines=[
  "Gig'emmmmmm!!!!"
 ]
 const maxHeight=7*Math.max(...gain)
-function getDailyInfo(now=new Date()){
- const start=new Date(2026,11,21)
- const today=new Date(now.getFullYear(),now.getMonth(),now.getDate())
- const dayNum=Math.max(1,Math.round((today.getTime()-start.getTime())/86400000)+1)
- const nextMidnight=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1)
- const ms=Math.max(0,nextMidnight.getTime()-now.getTime())
- const hrs=Math.floor(ms/3600000),mins=Math.floor((ms%3600000)/60000),secs=Math.floor((ms%60000)/1000)
- const pad=(n:number)=>String(n).padStart(2,'0')
- return {dayNum,countdown:`${pad(hrs)}:${pad(mins)}:${pad(secs)}`}
-}
 function TierBadge({tier,color}:{tier:number,color:string}){
  return <svg className="tierBadge" viewBox="0 0 16 16" shapeRendering="crispEdges" style={{color}} aria-hidden="true">
   {tier===4&&<><rect x="2" y="10" width="12" height="3"/><rect x="2" y="5" width="2" height="5"/><rect x="7" y="3" width="2" height="7"/><rect x="12" y="5" width="2" height="5"/><rect x="4" y="8" width="3" height="2"/><rect x="9" y="8" width="3" height="2"/></>}
@@ -36,7 +27,6 @@ if(!response.ok)throw Error()
 return response.json() as Promise<{q:string,r:number,suggestion?:string}>
 }
 type Panel='none'|'menu'|'settings'|'help'|'archive'
-type ArchiveEntry={date:string,score:number,runs:number[]}
 type BankItem={q:string,tiers:string[][]}
 const acronyms=new Set(['msc','sec','lsu','uga','uf','ou','uk','msu','etb','ilsb','wcl','blcc','scc','psel','oal','cs','cpsc','ee','elen','ce','cpen','meen','cven','chen','bmen','isen','pete','nuen','ocen','msen','even','aren','ited','baen','eset','mmet','id','tamu','ut','dgsc','ilcb','oal'])
 function formatAnswer(raw:string){
@@ -44,11 +34,13 @@ function formatAnswer(raw:string){
 }
 export default function Game(){
 const canvas=useRef<HTMLCanvasElement>(null),world=useRef({maxHeight,home:true,height:0,night:false,markers:true}),input=useRef<HTMLInputElement>(null)
-const [mode,M]=useState('home'),[q,Q]=useState(''),[runs,R]=useState<number[]>([]),[answers,setAnswers]=useState<string[]>([]),[time,T]=useState(25),[tip,F]=useState(''),[sound,S]=useState(true),[volume,setVolume]=useState(80),[markers,setMarkers]=useState(true),[best,B]=useState(0),[archive,setArchive]=useState<ArchiveEntry[]>([]),[panel,setPanel]=useState<Panel>('none'),[fromMenu,setFromMenu]=useState(false),[confirmReset,setConfirmReset]=useState(false)
+const [mode,M]=useState('home'),[q,Q]=useState(''),[runs,R]=useState<number[]>([]),[answers,setAnswers]=useState<string[]>([]),[time,T]=useState(25),[tip,F]=useState(''),[sound,S]=useState(true),[volume,setVolume]=useState(80),[markers,setMarkers]=useState(true),[best,B]=useState(0),[panel,setPanel]=useState<Panel>('none'),[fromMenu,setFromMenu]=useState(false),[confirmReset,setConfirmReset]=useState(false)
 const [answer,setAnswer]=useState('')
 const [suggestion,setSuggestion]=useState<{guess:string,answer:string}|null>(null)
 const [night,setNight]=useState(false)
 const [daily,setDaily]=useState(()=>getDailyInfo())
+const gameDay=useRef(daily.dayNum)
+const [pendingDay,setPendingDay]=useState<number|null>(null)
 const [bank,setBank]=useState<BankItem[]>([])
 const [openRound,setOpenRound]=useState<number|null>(null)
 const [bankFilter,setBankFilter]=useState(-1)
@@ -69,10 +61,6 @@ useEffect(()=>{
  setVolume(savedVol)
  setMarkers(savedMarkers)
  B(Number(localStorage.getItem('aggieBest700'))||0)
- try{
-  const savedArchive=JSON.parse(localStorage.getItem('aggieArchive')||'[]')
-  if(Array.isArray(savedArchive))setArchive(savedArchive)
- }catch{}
  return scene(canvas.current!,world.current)
 },[])
 
@@ -120,6 +108,7 @@ function toggleMarkers(next?:boolean){
 function openPanel(next:Panel,viaMenu=false){
  clickTone()
  setConfirmReset(false)
+ if(next==='archive'){setPendingDay(null);setDaily(getDailyInfo())}
  setFromMenu(viaMenu)
  setPanel(next)
 }
@@ -133,12 +122,14 @@ function closePanel(){
 async function load(i:number,introMs=0){
  M('load');F('');setSuggestion(null);const id=++version.current
  try{
-  const [data]=await Promise.all([check(i),introMs?new Promise(res=>setTimeout(res,introMs)):Promise.resolve()])
+  const [data]=await Promise.all([check(questionsFor(gameDay.current)[i]),introMs?new Promise(res=>setTimeout(res,introMs)):Promise.resolve()])
   if(id!==version.current)return
   Q(data.q);T(25);deadline.current=Date.now()+25000;pausedLeft.current=null;lock.current=false;M('play')
  }catch{if(id===version.current)M('error')}
 }
-function start(){
+function start(day=mode==='home'?getDailyInfo().dayNum:gameDay.current){
+ gameDay.current=day
+ setPendingDay(null);pausedLeft.current=null;lock.current=true;setBankSearch('');setBankFilter(-1)
  ensureAudio();clickTone();setPanel('none');setFromMenu(false)
  world.current.home=false;world.current.height=0;R([]);setAnswers([]);setOpenRound(null);load(0,650)
 }
@@ -153,10 +144,6 @@ function finish(v:number,value='Time is up'){
  world.current.height=next
  if(runs.length===6){
   if(next>best){B(next);localStorage.setItem('aggieBest700',String(next))}
-  const entry:ArchiveEntry={date:new Date().toLocaleDateString(undefined,{month:'short',day:'numeric'}),score:next,runs:[...runs,v]}
-  const updated=[entry,...archive].slice(0,20)
-  setArchive(updated)
-  localStorage.setItem('aggieArchive',JSON.stringify(updated))
  }
 }
 function advance(){
@@ -182,11 +169,11 @@ useEffect(()=>{
 })
 
 useEffect(()=>{
- if(mode!=='end'&&mode!=='home')return
+ if(mode!=='end'&&mode!=='home'&&panel!=='archive')return
  setDaily(getDailyInfo())
  const id=setInterval(()=>setDaily(getDailyInfo()),1000)
  return ()=>clearInterval(id)
-},[mode])
+},[mode,panel])
 
 useEffect(()=>{
  if(mode!=='end'||bank.length>0)return
@@ -214,7 +201,7 @@ async function submit(){
  if(!value||lock.current||panel!=='none')return
  setSuggestion(null);F('')
  const id=++version.current
- try{let {r,suggestion:proposed}=await check(runs.length,value);if(id!==version.current)return
+ try{let {r,suggestion:proposed}=await check(questionsFor(gameDay.current)[runs.length],value);if(id!==version.current)return
  if((pausedLeft.current??(deadline.current-Date.now()))<=0)finish(-1)
  else if(proposed&&r<0){setSuggestion({guess:typed??value,answer:proposed});F('');input.current?.focus()}
  else if(r<0){playTone(240,.09,0,'triangle',.03);F('No match. Try another answer.');input.current?.select()}else finish(r,value)}
@@ -295,7 +282,7 @@ return <main className={night?'night':'day'}>
 {mode==='home'?<>
 <section className="title"><div>TEXAS A&M TRIVIA</div><h1>AGGIELLION</h1><strong className="heroSub">How high can Reveille fly?</strong></section>
 <footer className="homeMenu">
- <button className="primary" onClick={start}>PLAY</button>
+ <button className="primary" onClick={()=>start()}>PLAY</button>
  <div className="dailyTag">DAILY GAME #{daily.dayNum}</div>
  <small>{best?'Personal best · '+best+' ft':'7 questions  ·  25 seconds each'}</small>
 </footer>
@@ -326,7 +313,7 @@ return <main className={night?'night':'day'}>
  const curveY=82-62*Math.exp(-(((ratio-.46)/.22)**2))
  return <section className="endScreen" aria-label="Flight summary">
   <div className="endInner">
-   <div className="endTop"><span>AGGIELLION</span><span>DAILY GAME #{daily.dayNum}</span></div>
+   <div className="endTop"><span>AGGIELLION</span><span>DAILY GAME #{gameDay.current}</span></div>
    <div className="endHero">
     <h2>{h} pts</h2>
     <span>{h} ft climbed</span>
@@ -385,7 +372,7 @@ return <main className={night?'night':'day'}>
    <div className="catchList">
     <div className="sectionLabel"><span>YOUR FLIGHT</span><span>TAP A ROUND FOR EVERY ANSWER</span></div>
     {runs.map((r,i)=>{
-     const item=bank[i]
+     const item=bank[questionsFor(gameDay.current)[i]]
      const isOpen=openRound===i
      const col=r<0?'#7a627a':colors[r]
      const pts=gain[r]||0
@@ -420,7 +407,7 @@ return <main className={night?'night':'day'}>
     })}
    </div>
    <div className="endActions">
-    <button className="primary" onClick={start}>PLAY AGAIN</button>
+    <button className="primary" onClick={()=>start()}>PLAY AGAIN</button>
     <button onClick={goHome}>HOME</button>
    </div>
   </div>
@@ -432,28 +419,32 @@ return <main className={night?'night':'day'}>
  <small>{mode==='home'?'COLLEGE STATION, TX':'ROUND '+Math.min(runs.length+1,7)+'/7 · '+h+' FT'}</small>
  <h2>Menu</h2>
  <div className="menuList">
-  {mode==='home'?<button className="primary" onClick={start}>PLAY</button>:<button className="primary" onClick={()=>{clickTone();setPanel('none')}}>Resume game</button>}
+  {mode==='home'?<button className="primary" onClick={()=>start()}>PLAY</button>:<button className="primary" onClick={()=>{clickTone();setPanel('none')}}>Resume game</button>}
   <button onClick={()=>openPanel('archive',true)}>Archive</button>
   <button onClick={()=>toggleSound()}>{sound?'Sound: On':'Sound: Muted'}</button>
   <button onClick={()=>openPanel('settings',true)}>Settings</button>
   <button onClick={()=>openPanel('help',true)}>How to play</button>
-  {mode!=='home'&&<button onClick={start}>Restart run</button>}
+  {mode!=='home'&&<button onClick={()=>start()}>Restart run</button>}
   {mode!=='home'&&<button onClick={goHome}>Home</button>}
   {mode==='home'&&<button onClick={()=>{clickTone();setPanel('none')}}>Close</button>}
  </div>
 </aside>}
 
-{panel==='archive'&&<aside className="modal archiveModal" role="dialog" aria-label="Flight archive">
- <small>PAST FLIGHTS</small>
+{panel==='archive'&&<aside className="modal archiveModal" role="dialog" aria-label="Daily game archive">
  <h2>Archive</h2>
- {archive.length===0?<p className="archiveEmpty">No archived flights yet. Complete a 7-round flight to log it here.</p>:<div className="archiveList">
-  {archive.map((item,idx)=><div className="archiveRow" key={idx}>
-   <span className="archiveDate">{item.date}</span>
-   <div className="archiveDots">{item.runs.map((r,j)=><i key={j} style={{background:r<0?'#7a627a':colors[r],borderColor:'#ffffff55'}}/>)}</div>
-   <b className="archiveScore">{item.score} pts</b>
-  </div>)}
- </div>}
- <button className="primary" onClick={closePanel}>{fromMenu?'Back to menu':'Done'}</button>
+ {pendingDay!==null?<>
+  <p>Leave this game and play Aggiellion #{pendingDay}? Your current progress will be lost.</p>
+  <button className="primary" onClick={()=>start(pendingDay)}>Play #{pendingDay}</button>
+  <button onClick={()=>setPendingDay(null)}>Cancel</button>
+ </>:<>
+  {daily.dayNum===1?<p className="archiveEmpty">Today’s game will be available here tomorrow.</p>:<div className="archiveList">
+   {pastGames(daily.dayNum).map(({day,date})=><button className="archiveRow" key={day} onClick={()=>mode==='home'||mode==='end'?start(day):setPendingDay(day)}>
+    <span className="archiveDate">Aggiellion #{day}<small>{date}</small></span>
+    <b>Play ›</b>
+   </button>)}
+  </div>}
+  <button className="primary" onClick={closePanel}>{fromMenu?'Back to menu':'Done'}</button>
+ </>}
 </aside>}
 
 {panel==='settings'&&<aside className="modal settingsModal" role="dialog" aria-label="Settings">

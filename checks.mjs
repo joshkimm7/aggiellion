@@ -96,3 +96,20 @@ test('every tradition and football name scores at its listed tier',async()=>{
   }
  }
 })
+
+import {getDailyInfo,pastGames,questionsFor} from './app/daily.ts'
+test('archive includes missed days once, newest first, excluding today',()=>{
+ assert.deepEqual(pastGames(1),[])
+ assert.deepEqual(pastGames(3),[{day:2,date:'Dec 22, 2026'},{day:1,date:'Dec 21, 2026'}])
+ assert.equal(pastGames(35).length,34)
+ assert.deepEqual(questionsFor(1),[0,1,2,3,4,5,6])
+})
+test('College Station midnight rolls the game over even on DST changes',()=>{
+ for(const time of ['2026-12-22T06:00:00Z','2027-03-15T05:00:00Z','2027-11-08T06:00:00Z']){
+  const after=getDailyInfo(new Date(time))
+  const before=getDailyInfo(new Date(Date.parse(time)-1000))
+  assert.equal(before.countdown,'00:00:01')
+  assert.equal(after.dayNum,before.dayNum+1)
+ }
+ assert.equal(getDailyInfo(new Date('2026-12-22T06:00:00Z')).dayNum,2)
+})
