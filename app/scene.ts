@@ -131,17 +131,53 @@ function draw(t:number){
  halo.addColorStop(0,N?'#ffa62a66':'#ffc45333');halo.addColorStop(1,'#ffa62a00')
  c.fillStyle=halo;c.fillRect(center-size,y-size,size*2,size*2)
  }
- // Dressed stone entrance at ground level.
- const ground=base-deck,door=Math.min(face*.55,h*.16)
- r(-2,ground-9,width+4,door+h,isSide?shadow:ink)
- r(-4,ground-11,width+8,5,isSide?warm:cream)
- for(let a=0;a<10;a++)r(-2,ground-5+a*10,width+4,9,isSide?'#784638':'#91513e')
+ // Limestone plinth and recessed entrance
+ const ground=base-deck,door=Math.min(face*.59,h*.173)
+ if(base<h+door){
+ const sill=ground+door*.67,ledge=ground-door*.62
+ const limestone=isSide?(N?'#674456':'#ae744e'):(N?'#967064':'#dbad78')
+ r(-4,ledge,width+8,h,limestone)
+ for(let j=0;j<23;j++){
+ const y=ledge+j*9
+ r(-4,y,width+8,1,'#53252e59')
+ for(let k=12+j%2*15;k<width;k+=30)r(k,y,1,9,'#64312840')
+ }
+ for(const y of [ledge,sill]){
+ r(-6,y-4,width+12,9,ink)
+ r(-6,y-5,width+12,6,isSide?shadow:limestone)
+ r(-6,y-5,width+12,2,isSide?warm:cream)
+ r(-4,y+4,width+8,3,'#421e253a')
+ }
  if(!isSide){
- r(center-door*.35,ground-5,door*.7,door+6,cream)
- r(center-door*.32,ground-3,door*.64,door+5,ink)
- r(center-door*.26,ground+1,door*.52,door,'#500b24')
- r(center,ground+1,1,door,ink)
- for(let j=0;j<10;j++)r(-3-j*3,ground+door+j*5,width+side+6+j*6,4,j%2?warm:cream)
+ const rad=door*.415,axis=ground+door*.07
+ function portal(radius:number,color:string){
+ c.fillStyle=color;c.beginPath();c.arc(center,axis,radius,Math.PI,2*Math.PI)
+ c.lineTo(center+radius,sill);c.lineTo(center-radius,sill);c.closePath();c.fill()
+ }
+ portal(rad+6,shadow);portal(rad+5,cream);portal(rad+1,ink);portal(rad-2,'#371d27')
+ for(let j=0;j<=12;j++){
+ c.save();c.translate(center,axis);c.rotate(Math.PI*j/12);r(-rad-5,0,5,1,shadow);c.restore()
+ }
+ r(center-3,axis-rad-7,6,9,cream)
+ portal(rad*.79,N?'#ffc368':'#e09c4f')
+ for(let j=0;j<7;j++){
+ c.save();c.translate(center,axis);c.rotate(Math.PI*j/6);r(-rad*.8,0,rad*.8,1,ink);c.restore()
+ }
+ r(center-rad,axis,rad*2,sill-axis,ink)
+ for(let d of [-1,1]){
+ const x=center+d*rad*.4
+ r(x-rad*.37,axis+2,rad*.74,sill-axis-3,'#57162b')
+ r(x-rad*.28,axis+4,rad*.56,door*.26,'#2d2430')
+ r(x-rad*.22,axis+5,rad*.44,door*.23,N?'#ffd07e':'#ba8050')
+ r(x,axis+4,1,door*.26,ink);r(center+d*3,axis+door*.31,1,5,cream)
+ const lamp=center+d*width*.39
+ r(lamp-3,axis-4,7,11,ink);r(lamp-2,axis-3,5,8,'#ffda80')
+ r(lamp,axis-7,1,3,ink);r(lamp-4,axis-5,9,2,ink)
+ const glow=c.createRadialGradient(lamp,axis,0,lamp,axis,14)
+ glow.addColorStop(0,'#ffde8077');glow.addColorStop(1,'#ffbd5000')
+ c.fillStyle=glow;c.fillRect(lamp-14,axis-14,28,28)
+ }
+ }
  }
  // Recessed bell chamber with limestone piers and a square cornice.
  const cap=-face*.83
@@ -174,10 +210,20 @@ function draw(t:number){
  c.restore()
  }
  elevation(left,face,false);elevation(corner,side,true)
+ const threshold=base+Math.min(face*.59,h*.173)*.67
+ if(threshold<h){
+ for(let j=0;j<Math.ceil((h-threshold)/5);j++){
+ const inset=half+7+j*2
+ r(m-inset,threshold+j*5,inset*2,6,N?'#5d4150':'#98684a')
+ r(m-inset,threshold+j*5,inset*2,2,N?'#ad826b':'#eed1a1')
+ }
+ }
  if(!state.home)for(let i=0;i<=state.maxHeight;i+=25){
  const y=base-i*scale
  if(y<0||y>h||(y<h*.34&&y>h*.12))continue
- r(left-14,y,10,1,N?cream:ink);r(left-53,y-7,36,13,'#41091ed9');label(i+' ft',left-35,y+2,7)
+ c.globalAlpha=.58
+ r(left-14,y,10,1,N?cream:ink);r(left-53,y-7,36,13,'#31091e77');label(i+' ft',left-35,y+2,7)
+ c.globalAlpha=1
  }
  const s=Math.min(h/272,w/210,2)*(1-.14*flight)
  const drift=Math.sin(t*.0023)*(state.home?7:3)
@@ -192,6 +238,17 @@ function draw(t:number){
  c.save();c.imageSmoothingEnabled=false;c.translate(Math.round(dx),Math.round(dy))
  c.scale(-1,1)
  c.drawImage(sprite,-38*s,-29*s,76*s,76*s)
+ // Render the interlocking mark after mirroring the dog to keep A and M legible.
+ c.scale(-s,s);c.translate(5.5,.6);c.scale(.62,.62)
+ c.fillStyle='#fff9e9'
+ const bar=(x:number,y:number,w:number,h:number)=>c.fillRect(x,y,w,h)
+ bar(-6,-6,12,2);bar(-6,-5,1.5,2);bar(4.5,-5,1.5,2)
+ bar(-1,-5,2,10);bar(-3,4,6,1.7)
+ bar(-7,-2,4.5,1.25);bar(-7,-2,1.35,5);bar(-3.85,-2,1.35,5)
+ bar(-7,.3,4.5,1.1);bar(-7.6,2,2.4,1);bar(-4.2,2,2.2,1)
+ bar(2.4,-2,1.35,5);bar(6.4,-2,1.35,5)
+ bar(3.5,-2,1,2);bar(4.3,-1,1.5,2);bar(5.65,-2,1,2)
+ bar(2,2,2.2,1);bar(6,2,2.2,1)
  c.restore()
 }
 frame=requestAnimationFrame(draw)
@@ -226,9 +283,9 @@ function dog(c:CanvasRenderingContext2D,t:number,flying:boolean){
  poly(ink,2,-4,8,-13,18,-10,19,1,15,8,12,7,8,12,4,6,1,7)
  poly(shadow,3,-4,9,-12,17,-9,17,0,14,6,12,5,8,10,5,4,3,5)
  poly(white,4,-4,9,-11,17,-9,16,1,13,5,12,3,9,7,7,2,4,3)
- poly(white,-16,-3,6,-4,2,3,-4,6,-11,5)
- poly('#75072b',-15,-3,5,-4,1,2,-4,5,-10,4)
- b(-8,-2,8,1,white);b(-5,-1,2,4,white);b(-6,2,4,1,white)
+ poly(white,-17,-4,6,-5,2,5,-4,8,-12,6)
+ poly('#650020',-16,-4,5,-5,1,4,-4,7,-11,5)
+
  poly(ink,4,-6,8,-12,6,-20,12,-17,15,-21,18,-16,22,-15,25,-10,32,-8,31,-4,27,-2,20,-3,16,1,10,-3,6,-2,8,-6)
  poly(fur,7,-7,10,-12,8,-18,13,-15,15,-19,17,-14,21,-13,24,-9,29,-7,28,-4,19,-5,15,-1,10,-6)
  poly(gold,13,-6,15,-13,20,-14,24,-9,30,-7,28,-4,20,-6,16,-3)
