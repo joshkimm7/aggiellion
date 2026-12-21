@@ -7,3 +7,4 @@ nav{display:flex;gap:6px}header{top:3%}header b,nav button{font-size:13px;letter
 @media(max-height:680px){footer .primary,footer button+button{padding:8px;font-size:16px}footer{bottom:2%}article{padding:8px}section{top:13%}h1{font-size:min(12vw,11vh)}}
 article,form{background:#450016} @media(max-width:680px){.dots{padding:4px 9px}}
 footer button,form,form input,form button,article,aside,aside button{border-radius:0}footer button+button{box-shadow:0 4px #430016}article,form{border:2px solid #fff0d6}
+section div,section strong,.day section div,.day section strong{color:#fff7e6;text-shadow:0 2px 3px #350419,0 0 8px #39081b}section strong{display:inline-block;background:#4c061ee6;padding:5px 14px;font-size:clamp(13px,1.85vh,19px)}@media(max-height:540px){section strong{display:none}}

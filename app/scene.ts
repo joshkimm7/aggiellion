@@ -1,6 +1,8 @@
 export function scene(canvas: HTMLCanvasElement,state:{maxHeight:number,height:number,home:boolean,night:boolean}){
 const c=canvas.getContext('2d')!
-let frame=0,alt=0,last=0,flight=0
+let frame=0,alt=0,last=0,flight=0,camera=0,startHeight=0,target=0,elapsed=2000
+const valley=new Image()
+valley.src='/assets/valley.webp'
 const campus=new Image()
 campus.src='/assets/campus.webp'
 const sprite=document.createElement("canvas");sprite.width=76;sprite.height=76
@@ -16,9 +18,22 @@ function draw(t:number){
  if(!w||!h)return
  if(canvas.width!==w*2||canvas.height!==h*2){canvas.width=w*2;canvas.height=h*2;c.setTransform(2,0,0,2,0,0)}
  const dt=Math.min(60,t-last);last=t
- alt=state.height===0?0:alt+(state.height-alt)*(1-Math.exp(-dt/290))
+ // Travel in tower coordinates first, then follow with a delayed camera.
+ if(target!==state.height){
+ startHeight=state.height===0?0:alt
+ target=state.height
+ elapsed=0
+ }
+ elapsed+=dt
+ const ease=(v:number)=>{const u=Math.max(0,Math.min(1,v));return u*u*(3-2*u)}
+ alt=startHeight+(target-startHeight)*ease(elapsed/1080)
+ camera=startHeight+(target-startHeight)*ease((elapsed-155)/1220)
+ flight+=((state.home?0:1)-flight)*(1-Math.exp(-dt/330))
+ const scale=Math.min(3.2,h/137)
+ const focus=h*(.596+.073*Math.exp(-camera/36))
+ const base=focus+camera*scale
  const flying=state.height-alt>1,N=state.night
- const level=Math.min(1,alt/state.maxHeight)
+ const level=Math.min(1,camera/state.maxHeight)
  const sky=c.createLinearGradient(0,0,0,h*.83)
  // The sky changes gradually across the entire seven-round ascent.
  const mix=(a:number[],b:number[])=>'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*level)).join(',')+')'
@@ -52,17 +67,27 @@ function draw(t:number){
  r(x-6*k,y,46*k,k,N?'#394b83':'#c6e7fb');r(x+40*k,y+2*k,18*k,k,N?'#45528a':'#effaff')
  }
  c.globalAlpha=1
- if(campus.naturalWidth && alt<90){
+ // Distant landscape scrolls a fraction of the foreground speed.
+ if(valley.naturalWidth){
+ const depth=h*(.61-.095*level)
+ const vw=Math.max(w,depth*1.85)
+ c.drawImage(valley,(w-vw)/2,h-depth,vw,depth)
+ if(N){
+ const dusk=c.createLinearGradient(0,h-depth*.72,0,h)
+ dusk.addColorStop(0,'#10153700');dusk.addColorStop(.23,'#0a103b91');dusk.addColorStop(1,'#080c3066')
+ c.fillStyle=dusk;c.fillRect(0,h-depth,w,depth)
+ }
+ }
+ if(campus.naturalWidth && camera<100){
  const height=Math.min(h*.52,Math.max(w/3,h*.32))
  const width=Math.max(w,Math.min(w*1.32,height*3))
- c.drawImage(campus,(w-width)/2,h-height+height*alt/90,width,height)
+ c.drawImage(campus,(w-width)/2,h-height+height*camera/100,width,height)
  }
- if(!state.home){
  // Albritton-inspired elevation. The roof coincides with the best possible run.
- const half=Math.floor(Math.min(46,w*.113)),left=m-half,face=Math.round(half*1.48),side=2*half-face
- const corner=left+face,scale=Math.min(2.5,h/158),base=h*.56+alt*scale
+ const half=Math.floor(Math.min(w*.132,h*.186,88)),left=m-half,face=Math.round(half*1.64),side=2*half-face
+ const corner=left+face
  const top=Math.round(base-state.maxHeight*scale),deck=top+face*.83
- const warm=N?'#ae785a':'#eaae5f',shadow=N?'#68424a':'#ad663b',cream=N?'#efc18e':'#ffdf9c',ink=N?'#211b2d':'#503326'
+ const warm=N?'#73515a':'#db995a',shadow=N?'#68424a':'#ad663b',cream=N?'#efc18e':'#ffdf9c',ink=N?'#211b2d':'#503326'
  const sideShift=side*.33
  function elevation(x:number,width:number,isSide:boolean){
  c.save()
@@ -70,20 +95,53 @@ function draw(t:number){
  c.transform(1,isSide?.33:-sideShift*.48/width,0,1,0,0)
  const wall=c.createLinearGradient(0,0,width,0)
  wall.addColorStop(0,isSide?shadow:warm)
- wall.addColorStop(1,isSide?(N?'#412d3a':'#955332'):(N?'#93614d':'#dc994d'))
+ wall.addColorStop(1,isSide?(N?'#412d3a':'#955332'):(N?'#513a48':'#bd7043'))
  c.fillStyle=wall;c.fillRect(-.25,0,width+.5,h+60-deck)
  const center=width/2
  const span=scale*25
+ // Stagger mortar lines in world space to keep them attached to the wall.
+ const row=Math.max(4,Math.round(face/16)),bw=row*2.6
+ c.save();c.beginPath();c.rect(0,0,width,h+30-deck);c.clip()
+ for(let j=Math.max(0,Math.floor(-deck/row)-2);j*row+deck<h+8;j++){
+ for(let x=-(j%2)*bw/2;x<width;x+=bw){
+ c.fillStyle=rnd(j*91+x)>.5?'#ffd39220':'#5a231617'
+ c.fillRect(x,j*row,bw-1,row-1)
+ c.fillStyle='#4b1e2026';c.fillRect(x,j*row,bw,.7);c.fillRect(x,j*row,.6,row)
+ }}
+ for(const x of [0,width-4]){r(x,0,4,h+40-deck,'#310c242e');r(x+1,0,1,h+40-deck,'#ffdb9959')}
+ c.restore()
  for(let i=0;i<state.maxHeight/25;i++){
  const y=Math.round(base-deck-i*span)
- if(y+deck>h+span||y<face*.93)continue
+ if(y+deck>h+span||y<face*.93||i===0)continue
+ if(i%2===0){
+ const ledge=y+span*.48
+ r(-3,ledge-3,width+6,9,ink);r(-3,ledge-3,width+6,5,isSide?shadow:warm)
+ r(-3,ledge-3,width+6,1,isSide?warm:cream)
+ r(0,ledge+6,width,3,'#35142930')
+ }
  r(0,y+span*0.48,width,1,'#5f291c42')
  r(0,y+span*0.48+1,width,1,'#fff5c723')
  const slot=Math.max(2,Math.round(width*.045))
- r(center-slot/2-1,y-8,slot+2,17,'#5b2d253d')
- r(center-slot/2,y-8,slot,15,ink)
- for(let j=0;j<4;j++)r(center-slot/2,y-6+j*3,slot,1,N?'#ffd77a':'#976344')
- r(center-slot/2-1,y+7,slot+2,2,cream)
+ const size=Math.min(29,span*.4)
+ r(center-slot/2-2,y-size/2-2,slot+4,size+5,'#52233291')
+ r(center-slot/2-1,y-size/2,slot+2,size,ink)
+ r(center-slot/2,y-size/2+1,slot,size-2,N?'#ffbe55':'#ffda8c')
+ r(center-slot/2-2,y+size/2,slot+4,2,cream)
+ const halo=c.createRadialGradient(center,y,1,center,y,size)
+ halo.addColorStop(0,N?'#ffa62a66':'#ffc45333');halo.addColorStop(1,'#ffa62a00')
+ c.fillStyle=halo;c.fillRect(center-size,y-size,size*2,size*2)
+ }
+ // Dressed stone entrance at ground level.
+ const ground=base-deck,door=Math.min(face*.55,h*.16)
+ r(-2,ground-9,width+4,door+h,isSide?shadow:ink)
+ r(-4,ground-11,width+8,5,isSide?warm:cream)
+ for(let a=0;a<10;a++)r(-2,ground-5+a*10,width+4,9,isSide?'#784638':'#91513e')
+ if(!isSide){
+ r(center-door*.35,ground-5,door*.7,door+6,cream)
+ r(center-door*.32,ground-3,door*.64,door+5,ink)
+ r(center-door*.26,ground+1,door*.52,door,'#500b24')
+ r(center,ground+1,1,door,ink)
+ for(let j=0;j<10;j++)r(-3-j*3,ground+door+j*5,width+side+6+j*6,4,j%2?warm:cream)
  }
  // Recessed bell chamber with limestone piers and a square cornice.
  const cap=-face*.83
@@ -99,7 +157,7 @@ function draw(t:number){
  for(const y of [cap,-5]){
  r(-1,y,width+2,8,isSide?warm:cream)
  r(-1,y+7,width+2,2,'#48221775')
- r(0,y+span*0.48,width,1,'#fff2c7')
+ r(0,y,width,1,'#fff2c7')
  }
  // Same time on both projected faces.
  c.translate(center,face*.49);c.scale(width/face,1)
@@ -116,17 +174,20 @@ function draw(t:number){
  c.restore()
  }
  elevation(left,face,false);elevation(corner,side,true)
- for(let i=0;i<=state.maxHeight;i+=25){
+ if(!state.home)for(let i=0;i<=state.maxHeight;i+=25){
  const y=base-i*scale
- if(y<0||y>h)continue
+ if(y<0||y>h||(y<h*.34&&y>h*.12))continue
  r(left-14,y,10,1,N?cream:ink);r(left-53,y-7,36,13,'#41091ed9');label(i+' ft',left-35,y+2,7)
  }
+ const s=Math.min(h/272,w/210,2)*(1-.14*flight)
+ const drift=Math.sin(t*.0023)*(state.home?7:3)
+ const dx=Math.min(w-36*s,m+half+38*s+drift+Math.min(6,(alt-camera)*.38))
+ const dy=base-alt*scale+Math.sin(t*.0032)*(state.home?7:3)-h*.06*(1-flight)
+ if(!state.home){
+ const y=base-alt*scale
+ r(m+half-3,y-1,8,2,'#fff4bc')
+ r(m+half-3,y-2,3,4,'#ffbd3a')
  }
- flight+=((state.home?0:1)-flight)*(1-Math.exp(-dt/330))
- const s=Math.min(h/257,w/145,2.2)*(1-.16*flight)
- const sweep=Math.min(w*.145,h*.22)
- const dx=m+Math.sin(t*.00124)*sweep*(1-flight)+flight*(Math.floor(Math.min(46,w*.113))+Math.min(w*.18,44*s)+Math.sin(t*.002)*Math.min(w*.025,10))
- const dy=h*(.514+.047*flight)+Math.sin(t*.00248)*h*.033-Math.sin(flight*Math.PI)*h*.055-(flying?10:0)
  pen.setTransform(1,0,0,1,38,29);pen.clearRect(-38,-29,76,76);dog(pen,t,flying)
  c.save();c.imageSmoothingEnabled=false;c.translate(Math.round(dx),Math.round(dy))
  c.scale(-1,1)
