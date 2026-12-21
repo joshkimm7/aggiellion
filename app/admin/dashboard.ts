@@ -1,3 +1,5 @@
+import {getDailyInfo,gameDate,questionsFor} from '../daily.ts'
+import {questionTitle} from '../api/guess/route.ts'
 import {initialize,rows,today,daysAgo,sameOrigin,type AnalyticsEnv} from './analytics.ts'
 const e=(v:unknown)=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]!))
 const num=(v:unknown)=>Number(v||0).toLocaleString('en-US')
@@ -49,20 +51,36 @@ export async function admin(request:Request,env:AnalyticsEnv){
   const db=env.ANALYTICS_DB;await initialize(db)
   const range=['1','7','30','90','all'].includes(url.searchParams.get('range')||'')?url.searchParams.get('range')!:'7'
   const end=today(),start=range==='all'?'0000-01-01':daysAgo(end,Number(range)-1)
-  const game=/^\d{1,7}$/.test(url.searchParams.get('game')||'')?url.searchParams.get('game')!:'all'
+  const current=getDailyInfo().dayNum
+  const requestedGame=url.searchParams.get('game')
+  const game=requestedGame==='all'?'all':requestedGame&&/^\d{1,7}$/.test(requestedGame)&&Number(requestedGame)>=1&&Number(requestedGame)<=current?String(Number(requestedGame)):String(current)
+  const gameName=(day:number)=>'Daily #'+day+' · '+gameDate(day)
+  const scheduled=Array.from({length:current},(_,i)=>current-i)
+  const periodGames=scheduled.slice(0,range==='all'?scheduled.length:Number(range))
   const outcome=['unmatched','suggested','accepted','all'].includes(url.searchParams.get('outcome')||'')?url.searchParams.get('outcome')!:'unmatched'
-  const q=/^\d{1,6}$/.test(url.searchParams.get('q')||'')?url.searchParams.get('q')!:'all'
+  const requestedQuestion=url.searchParams.get('q')||''
+  const q=/^\d{1,6}$/.test(requestedQuestion)&&(game==='all'||questionsFor(Number(game)).some(i=>i===Number(requestedQuestion)))?requestedQuestion:'all'
   const search=(url.searchParams.get('search')||'').slice(0,120)
   const base="day>=? AND day<=?",args=[start,end]
   const metricsSql="SELECT COUNT(DISTINCT visitor) visitors,COUNT(DISTINCT CASE WHEN event='start' THEN visitor END) players, SUM(event='visit') visits,SUM(event='start') starts,SUM(event='complete') completed,AVG(CASE WHEN event='complete' THEN score END) avgscore,SUM(event='guess') guesses,SUM(event='guess' AND outcome='accepted') accepted,SUM(event='guess' AND outcome='unmatched') unmatched FROM activity WHERE "
-  const [summary,trend,games,questions,rarities,stats]=await Promise.all([
+  const [summary,trend,observedGames,rarities,observedStats]=await Promise.all([
    rows(db,metricsSql+base,...args),
    rows(db,"SELECT day,COUNT(DISTINCT visitor) visitors,COUNT(DISTINCT CASE WHEN event='start' THEN visitor END) players,SUM(event='complete') completed FROM activity WHERE "+base+" GROUP BY day ORDER BY day DESC LIMIT 90",...args),
    rows(db,"SELECT game, COUNT(DISTINCT CASE WHEN event='start' THEN visitor END) players,SUM(event='start') starts,SUM(event='complete') completed,AVG(CASE WHEN event='complete' THEN score END) avgscore FROM activity WHERE "+base+" AND game IS NOT NULL GROUP BY game ORDER BY game DESC LIMIT 200",...args),
-   rows(db,"SELECT question,MAX(prompt) prompt FROM activity WHERE event='guess' AND "+base+(game==='all'?'':' AND game=?')+" GROUP BY question ORDER BY question",...args,...(game==='all'?[]:[Number(game)])),
-   rows(db,"SELECT tier,COUNT(*) count FROM activity WHERE event='guess' AND outcome='accepted' AND "+base+" GROUP BY tier ORDER BY tier",...args),
-   rows(db,"SELECT question,MAX(prompt) prompt,COUNT(*) guesses,SUM(outcome='unmatched') unmatched,SUM(outcome='suggested') suggested,SUM(outcome='accepted') accepted FROM activity WHERE event='guess' AND "+base+(game==='all'?'':' AND game=?')+" GROUP BY question ORDER BY unmatched DESC",...args,...(game==='all'?[]:[Number(game)]))
+   rows(db,"SELECT tier,COUNT(*) count FROM activity WHERE event='guess' AND outcome='accepted' AND "+base+(game==='all'?'':' AND game=?')+" GROUP BY tier ORDER BY tier",...args,...(game==='all'?[]:[Number(game)])),
+   rows(db,"SELECT game,question,MAX(prompt) prompt,COUNT(*) guesses,SUM(outcome='unmatched') unmatched,SUM(outcome='suggested') suggested,SUM(outcome='accepted') accepted FROM activity WHERE event='guess' AND "+base+(game==='all'?'':' AND game=?')+" GROUP BY game,question ORDER BY game DESC,question",...args,...(game==='all'?[]:[Number(game)]))
   ])
+  // Start from the published schedule, then overlay actual analytics. An unanswered
+  // question and an unplayed daily game must remain visible with recorded zeroes.
+  const periodIds=[...new Set([...periodGames,...observedGames.map(r=>Number(r.game)),...(game==='all'?[]:[Number(game)])])].filter(d=>d>=1&&d<=current).sort((a,b)=>b-a)
+  const games=periodIds.map(day=>({game:day,players:0,starts:0,completed:0,avgscore:null,...observedGames.find(r=>Number(r.game)===day)}))
+  const reviewDays=game==='all'?periodIds:[Number(game)]
+  const observed=new Map(observedStats.map(r=>[r.game+':'+r.question,r]))
+  const stats=reviewDays.flatMap(day=>questionsFor(day).map((question,index)=>({
+   game:day,question,round:index+1,prompt:questionTitle(question),guesses:0,accepted:0,unmatched:0,suggested:0,
+   ...observed.get(day+':'+question), // factual counts only
+  })))
+  const questions=[...new Map(stats.map(r=>[r.question,{question:r.question,prompt:questionTitle(r.question)}])).values()]
   const queryArgs:(string|number)[]=[...args];let where="event='guess' AND "+base
   if(game!=='all'){where+=" AND game=?";queryArgs.push(Number(game))}
   if(q!=='all'){where+=" AND question=?";queryArgs.push(Number(q))}
@@ -75,16 +93,18 @@ export async function admin(request:Request,env:AnalyticsEnv){
   const chart=Array.from({length:chartDays},(_,i)=>{let day=daysAgo(end,chartDays-1-i),r=trendMap.get(day)||{visitors:0,players:0};return '<div class="chartrow"><span>'+e(day.slice(5))+'</span><div class="track" aria-label="'+e(r.visitors)+' visitors, '+e(r.players)+' players"><div class="bar" style="width:'+Math.min(100,r.visitors/max*100)+'%"></div><div class="playbar" style="width:'+Math.min(100,r.players/max*100)+'%"></div></div><span class="right">'+num(r.visitors)+' / '+num(r.players)+'</span></div>'}).join('')
   const table=(cols:string[],body:string)=>'<div class="tablewrap"><table><thead><tr>'+cols.map(c=>'<th>'+e(c)+'</th>').join('')+'</tr></thead><tbody>'+(body||'<tr><td colspan="'+cols.length+'" class="empty">No activity in this period yet.</td></tr>')+'</tbody></table></div>'
   const cell=(v:unknown)=>'<td>'+e(v)+'</td>'
-  const gameOpts:[string,string][]=[['all','All daily games'],...games.map(r=>[String(r.game),'Daily #'+r.game] as [string,string])]
+  const gameOpts:[string,string][]=[['all','All daily games'],...scheduled.map(day=>[String(day),gameName(day)] as [string,string])]
   if(game!=='all'&&!gameOpts.some(x=>x[0]===game))gameOpts.push([game,'Daily #'+game])
   const qOpts:[string,string][]=[['all','All questions'],...questions.map(r=>[String(r.question),r.prompt] as [string,string])]
   const rar=['Fish','Sophomore','Junior','Senior','Reveille']
   return html('<header><div class="brand">AGGIELLION <span>ADMIN</span></div><div class="filters"><a href="/">Open game</a><form method="post" action="/admin/logout"><button>Sign out</button></form></div></header><main>'+
-   '<div class="top"><div><h1>Flight analytics</h1><p>College Station time · '+e(end)+'</p></div><form class="filters" action="/admin">'+select('range',range,[['1','Today'],['7','Last 7 days'],['30','Last 30 days'],['90','Last 90 days'],['all','All time']])+'<button class="primary">Refresh</button></form></div>'+
+   '<div class="top"><div><h1>Flight analytics</h1><p>College Station time · '+e(end)+' · site-wide overview</p></div><form class="filters" action="/admin"><input type="hidden" name="game" value="'+e(game)+'">'+select('range',range,[['1','Today'],['7','Last 7 days'],['30','Last 30 days'],['90','Last 90 days'],['all','All time']])+'<button class="primary">Refresh</button></form></div>'+
    '<div class="grid">'+cards.map(([label,value,note])=>'<div class="metric"><label>'+e(label)+'</label><strong>'+e(value)+'</strong><small>'+e(note)+'</small></div>').join('')+'</div>'+
-   '<div class="layout"><section class="panel"><h2>Visitors and players by day'+(range==='all'?' · last 30 days':'')+'</h2><div class="chart">'+chart+'</div><div class="legend"><span><i class="swatch"></i>Visitors</span><span><i class="swatch dark"></i>Players</span></div></section><div><section class="panel"><h2>Daily games</h2>'+table(['Game','Players','Starts','Finished','Avg score'],games.map(r=>'<tr>'+cell('#'+r.game)+cell(num(r.players))+cell(num(r.starts))+cell(num(r.completed))+cell(r.avgscore==null?'—':Math.round(r.avgscore))+'</tr>').join(''))+'</section><section class="panel"><h2>Accepted answers by rarity</h2>'+table(['Rarity','Answers'],rar.map((label,i)=>'<tr>'+cell(label)+cell(num(rarities.find(r=>r.tier===i)?.count))+'</tr>').join(''))+'</section></div></div>'+
-   '<section class="panel"><div class="section-head"><h2>Answer review</h2><small class="foot">Most frequent first · up to 250 groups</small></div><form class="filters" action="/admin"><input type="hidden" name="range" value="'+e(range)+'">'+select('game',game,gameOpts)+select('q',q,qOpts)+select('outcome',outcome,[['unmatched','Unmatched guesses'],['suggested','Autocorrect suggestions'],['accepted','Accepted answers'],['all','All attempts']])+'<input name="search" placeholder="Search guesses" value="'+e(search)+'"><button class="primary">Apply filters</button></form><div style="height:16px"></div>'+
+   '<div class="layout"><section class="panel"><h2>Visitors and players by day'+(range==='all'?' · last 30 days':'')+'</h2><div class="chart">'+chart+'</div><div class="legend"><span><i class="swatch"></i>Visitors</span><span><i class="swatch dark"></i>Players</span></div></section><div><section class="panel"><h2>Daily games</h2>'+table(['Game','Players','Starts','Finished','Avg score'],games.map(r=>'<tr><td><a href="/admin?range='+e(range)+'&amp;game='+e(r.game)+'">'+e(gameName(r.game))+'</a></td>'+cell(num(r.players))+cell(num(r.starts))+cell(num(r.completed))+cell(r.avgscore==null?'—':Math.round(r.avgscore))+'</tr>').join(''))+'</section><section class="panel"><h2>Accepted answers by rarity'+(game==='all'?'':' · Daily #'+e(game))+'</h2>'+table(['Rarity','Answers'],rar.map((label,i)=>'<tr>'+cell(label)+cell(num(rarities.find(r=>r.tier===i)?.count))+'</tr>').join(''))+'</section></div></div>'+
+   '<section class="panel"><div class="section-head"><div><h2>Question performance · '+e(game==='all'?'All daily games':gameName(Number(game)))+'</h2><p>All published questions are shown, including those with no recorded attempts.</p></div><form class="filters" action="/admin"><input type="hidden" name="range" value="'+e(range)+'">'+select('game',game,gameOpts)+'<button class="primary">View game</button></form></div>'+
+   table(['Game','Round','Question','Attempts','Accepted','Unmatched','Suggestions'],stats.map(r=>'<tr>'+cell(gameName(r.game))+cell(r.round)+'<td><a href="/admin?range='+e(range)+'&amp;game='+e(r.game)+'&amp;q='+e(r.question)+'&amp;outcome=unmatched#answer-review">'+e(questionTitle(r.question))+'</a></td>'+cell(num(r.guesses))+cell(num(r.accepted)+' ('+rate(r.accepted,r.guesses)+')')+cell(num(r.unmatched))+cell(num(r.suggested))+'</tr>').join(''))+'</section>'+
+   '<section class="panel" id="answer-review"><div class="section-head"><h2>Answer review</h2><small class="foot">Most frequent first · up to 250 groups</small></div><form class="filters" action="/admin"><input type="hidden" name="range" value="'+e(range)+'">'+select('game',game,gameOpts)+select('q',q,qOpts)+select('outcome',outcome,[['unmatched','Unmatched guesses'],['suggested','Autocorrect suggestions'],['accepted','Accepted answers'],['all','All attempts']])+'<input name="search" placeholder="Search guesses" value="'+e(search)+'"><button class="primary">Apply filters</button></form><div style="height:16px"></div>'+
    table(['Daily','Question','Guess','Outcome','Attempts','Visitors','Last seen'],guesses.map(r=>'<tr>'+cell('#'+r.game)+cell(r.prompt)+cell(r.answer)+'<td><span class="pill">'+e(r.outcome)+'</span></td>'+cell(num(r.count))+cell(num(r.visitors))+cell(r.last)+'</tr>').join(''))+'</section>'+
-   '<section class="panel"><h2>Question performance</h2>'+table(['Question','Attempts','Accepted','Unmatched','Suggestions'],stats.map(r=>'<tr>'+cell(r.prompt)+cell(num(r.guesses))+cell(num(r.accepted)+' ('+rate(r.accepted,r.guesses)+')')+cell(num(r.unmatched))+cell(num(r.suggested))+'</tr>').join(''))+'</section><p class="foot">Data is recorded from deployment onward. Unique visitors and players are estimates based on browser IDs, not verified people. Scores and play events are reported by the game client. No IP addresses or account names are stored. Autocorrect suggestions are separate from unmatched guesses.</p></main>')
+   '<p class="foot">Analytics began late on Dec 21, 2026. Counts for that game cover recorded activity since deployment; earlier plays and guesses were not collected. A zero means no recorded activity in the selected period. Unique visitors and players are estimates based on browser IDs, not verified people. Scores and play events are reported by the game client. No IP addresses or account names are stored. Autocorrect suggestions are separate from unmatched guesses.</p></main>')
  }catch(err){console.error('Aggiellion analytics query failed',err instanceof Error?err.message:'unknown');return html('<main><h1>Analytics temporarily unavailable</h1><p>Check the database binding and retry.</p><a href="/admin">Retry</a></main>',503)}
 }

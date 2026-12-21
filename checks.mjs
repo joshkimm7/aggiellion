@@ -224,3 +224,30 @@ test('private dashboard rejects unauthenticated users, escapes guesses, and supp
  const invalid=await admin(request('/admin',undefined,{Cookie:cookie+'a'}),env)
  assert.match(await invalid.text(),/Sign in/)
 })
+
+test('December 21 game and all seven questions appear with no recorded activity',async()=>{
+ const db=sqliteAdapter(),secret='local-test-secret-123456789',env={ANALYTICS_DB:db,AGGIELLION_ADMIN_PASSWORD:secret}
+ const session=await admin(new Request(testOrigin+'/admin/login',{method:'POST',body:new URLSearchParams({password:secret}),headers:{Origin:testOrigin}}),env)
+ const cookie=session.headers.get('Set-Cookie').split(';')[0]
+ const get=async path=>(await admin(request(path,undefined,{Cookie:cookie}),env)).text()
+ const empty=await get('/admin?range=all&game=1')
+ assert.match(empty,/Daily #1 · Dec 21, 2026/)
+ const {bank}=await(await GET()).json()
+ const questionTable=empty.split('Question performance')[1].split('Answer review')[0]
+ for (const [index,question] of questionsFor(1).entries()){
+  const escaped=bank[question].q.replace(/&/g,'&amp;').replace(/'/g,'&#39;').replace(/"/g,'&quot;')
+  assert.ok(questionTable.includes(escaped),bank[question].q)
+  assert.ok(questionTable.includes('game=1&amp;q='+question+'&amp;outcome=unmatched'))
+ }
+ assert.equal((questionTable.match(/<tbody>/g)||[]).length,1)
+ assert.equal((questionTable.match(/<tr>/g)||[]).length,8) // header plus seven questions
+ assert.match(questionTable,/<td>0<\/td><td>0 \(—\)<\/td><td>0<\/td><td>0<\/td>/)
+ assert.match(empty,/earlier plays and guesses were not collected/)
+ const visitor=crypto.randomUUID(),run=crypto.randomUUID()
+ await trackEvent(request('/api/analytics',{event:'start',id:crypto.randomUUID(),visitor,run,game:1}),db)
+ await trackGuess(db,request('/api/guess',{i:0,a:'made up building',visitor,run,game:1,eventId:crypto.randomUUID()}),Response.json({q:bank[0].q,r:-1}))
+ const active=await get('/admin?range=all&game=1&q=0')
+ assert.match(active,/made up building/)
+ assert.match(active,/<td>1<\/td><td>0 \(0.0%\)<\/td><td>1<\/td><td>0<\/td>/)
+ assert.match(active,/<td>1<\/td><td>1<\/td><td>0<\/td><td>—<\/td>/)
+})

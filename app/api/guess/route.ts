@@ -2447,6 +2447,9 @@ const lookup = bank.map((row,i) => {
  return {raw,clean,options}
 })
 
+// Admin question catalog without exposing future answer banks.
+export function questionTitle(i:number):string { return bank[i]?.[0]??'Unknown question' }
+
 export async function GET() {
  return Response.json({
   bank: bank.map((row) => ({

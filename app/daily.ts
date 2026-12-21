@@ -15,10 +15,11 @@ export function getDailyInfo(now=new Date()){
  const countdown=[Math.floor(seconds/3600),Math.floor(seconds/60)%60,seconds%60].map(n=>String(n).padStart(2,'0')).join(':')
  return {dayNum,countdown}
 }
+export function gameDate(day:number){return label.format(launch+(day-1)*DAY)}
 export function pastGames(today:number){
  return Array.from({length:today-1},(_,index)=>{
   const day=today-1-index
-  return {day,date:label.format(launch+(day-1)*DAY)}
+  return {day,date:gameDate(day)}
  })
 }
 // Append new questions to the server bank. Keep published IDs stable.
@@ -28,3 +29,4 @@ const schedule:Record<number,Questions>={1:[0,1,2,3,4,5,6],2:[7,8,9,10,11,12,13]
 export function questionsFor(day:number):Questions{
  return schedule[day]??schedule[1]
 }
+
