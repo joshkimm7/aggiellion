@@ -1,20 +1,130 @@
-const bank=[
-['Name a building on campus','msc|memorial student center|kyle field|academic|academic building','zach|zachry|zachry engineering education complex|rudder|rudder tower|rec center|student recreation center|reed arena','wehner|evans|sterling c evans|evans library|bright|harrington|chemistry|commons|hullabaloo|mays|zachry engineering','blocker|kleberg|langford|heldenfels|etb|emerging technologies|ilsb|all faiths chapel|oceanography|mosher|dunn|aston|krueger|walton|hart|moses|aggie park pavilion|koldus','scoates|fermier|bolton|cushing|cushing library|animal industries|doherty|heep|richardson|jack k williams|mitchell physics|albritton bell tower|beutel|interdisciplinary life sciences'],
-['Name an Aggie tradition','midnight yell|midnight yell practice|gig em|12th man|aggie ring|ring day','muster|aggie muster|silver taps|bonfire|aggie bonfire|ring dunk|howdy','century tree|fish camp|maroon out|yell practice|good bull|reveille|aggie war hymn|war hymn|yell leaders','elephant walk|big event|final review|pull out day|ring dance|t camp|boot dance|spirit of aggieland','brass finale|bonfire remembrance|fish drill team|aggie brass|senior boots|saw varsity’s horns off|hump it|wildcat|aggie wildcat'],
-['Name a residence hall','hullabaloo|commons|white creek|white creek apartments','mosher|dunn|aston|krueger','moses|walton|hart|davis gary|schuhmacher|schumacher','leggett|neely|clements|hobby|lechner|wells|underwood|rudder','keathley|fowler|hughes|mcfadden|eppright|leonard|briggs|harrell|harrington|lamar|lucas|plank|sanders|spence|whiteley|utay|gainer'],
-['Name a former Aggie football player','johnny manziel|johnny football|manziel|mike evans|evans','von miller|miller|myles garrett|garrett|ryan tannehill|tannehill','devon achane|achane|christian kirk|kirk|kellen mond|mond|kyler murray|murray|kyle allen|josh reynolds|tyreek chappell','jake matthews|trayveon williams|isaiah spiller|spiller|javorski lane|braden mann|ryan swope|swope|zach calzada|haynes king|randy bullock|trevor knight|speedy noil|demani richardson','john kimbrough|kimbrough|john david crow|crow|e king gill|dat nguyen|nguyen|bucky richardson|aaron glenn|ray childress|yale lary| lester hayes|dante hall|bethel johnson|quinton coryatt|shane lechler|jason glenn'],
-['Name an engineering discipline at A&M','mechanical|mech e|meen|computer science|cs|cpsc','electrical|ee|elen|computer|ce|cpen|aerospace|aero','civil|cven|chemical|chen|biomedical|bmen|industrial|industrial and systems|isen','petroleum|pete|nuclear|nuen|ocean|ocen|materials science and engineering|msen|materials science|environmental|even','architectural|aren|interdisciplinary|ited|biological and agricultural|baen|agricultural|electronic systems engineering technology|eset|manufacturing and mechanical engineering technology|mmet|industrial distribution|id'],
-['Name a restaurant in Century Square','cava|hopdoddy|hopdoddy burger bar|blaze|blaze pizza|porters|porters dining bar','sweet paris|sweet paris creperie|lick|lick honest ice creams|tiffs treats|tiff’s treats|harvest|harvest coffee','houston hot chicken|sharetea|juanitas|juanita’s|juanita’s tex mex cantina|coco shrimp','reds ice house|red’s ice house|4 brothers|4 brothers ny bagels|hey sugar','the canteen|canteen|the canteen restaurant and bar|1791|1791 whiskey bar'],
-['Name a place to study on campus','evans|evans library|sterling c evans library|msc|memorial student center','zach|zachry|zachry engineering education complex|commons|dorm|my dorm|starbucks','west campus library|wcl|business library|blcc|wehner|academic|blocker|quad|aggie park|library|rudder','annex|library annex|evans annex|the gardens|gardens|flag room|msc flag room|langford|dgsc|hullabaloo|etb|ilcb|student computing center|scc','cushing|cushing library|medical sciences library|msl|architecture library|policy sciences and economics library|psel|all faiths chapel|horticulture gardens|learning commons|creative commons|century tree|fish pond|oal']
+type Entry = string | [string, ...string[]]
+
+const bank: Array<[string, Entry[], Entry[], Entry[], Entry[], [Entry]]> = [
+ [
+  'Name a building on campus',
+  [['MSC', 'Memorial Student Center'], 'Kyle Field', 'Academic Building', 'Rudder Tower', 'Reed Arena'],
+  [['Zachry Engineering Complex', 'zach', 'zachry', 'zeec', 'zachry engineering'], ['Student Recreation Center', 'rec', 'rec center'], 'Wehner Building', 'Bright Football Complex', 'The Commons', 'Hullabaloo Hall', ['Sbisa Dining Hall', 'sbisa']],
+  [['Evans Library', 'evans', 'sterling c evans'], 'Harrington Tower', ['Chemistry Building', 'chem'], ['Mays Business School', 'mays'], ['Blue Bell Park', 'olsen', 'olsen field'], 'Koldus Building', 'The Pavilion', 'Bizzell Hall', 'Coke Building'],
+  ['Blocker Building', 'Kleberg Center', 'Langford Architecture Center', 'Heldenfels Hall', ['Emerging Technologies Building', 'etb'], ['Interdisciplinary Life Sciences Building', 'ilsb'], 'All Faiths Chapel', ['Oceanography & Meteorology Building', 'oceanography', 'om', 'eller'], 'Mosher Hall', 'Dunn Hall', 'Aston Hall', 'Krueger Hall', 'Walton Hall', 'Hart Hall', 'Moses Hall', 'Beutel Health Center', 'Heep Center', ['Agriculture & Life Sciences Building', 'agls'], 'Fermier Hall', 'Bolton Hall', 'Cushing Memorial Library', 'Animal Industries Building', 'Doherty Building', 'Richardson Petroleum Engineering', 'Jack K. Williams Administration', 'Mitchell Physics Building', 'Albritton Bell Tower', 'Aggie Park Pavilion'],
+  [['Scoates Hall', 'scoates']]
+ ],
+ [
+  'Name an Aggie tradition',
+  ['Midnight Yell', ["Gig 'em", 'gigem'], '12th Man', 'Aggie Ring', 'Ring Day', 'Howdy'],
+  [['Campus Muster', 'muster', 'aggie muster'], 'Silver Taps', ['Aggie Bonfire', 'bonfire'], 'Ring Dunk', 'Yell Practice', 'Yell Leaders'],
+  ['Century Tree', 'Fish Camp', 'Maroon Out', 'Good Bull', 'Reveille', ['Aggie War Hymn', 'war hymn'], ["Fightin' Texas Aggie Band", 'aggie band', 'texas aggie band'], ['Pennies on Sully', 'sully', 'sul ross pennies']],
+  ['Elephant Walk', 'The Big Event', 'Final Review', 'Pull Out Day', 'Ring Dance', 'T-Camp', 'Boot Dance', 'Spirit of Aggieland', 'Brass Finale', 'Fish Drill Team', 'Aggie Brass', 'Senior Boots', ["Saw Varsity's Horns Off", 'saw varsitys horns off'], 'Hump It', ['Aggie Wildcat', 'wildcat'], 'Whoop', 'Step Off'],
+  [['Bonfire Remembrance', 'bonfire memorial']]
+ ],
+ [
+  'Name a residence hall',
+  ['Hullabaloo Hall', 'The Commons', 'White Creek Apartments'],
+  ['Mosher Hall', 'Dunn Hall', 'Aston Hall', 'Krueger Hall'],
+  ['Moses Hall', 'Walton Hall', 'Hart Hall', 'Davis-Gary Hall', 'Schuhmacher Hall', 'Appelt Hall', 'Haas Hall'],
+  ['Legett Hall', 'Neeley Hall', 'Clements Hall', 'Hobby Hall', 'Lechner Hall', 'Wells Hall', 'Underwood Hall', 'Rudder Hall', 'Fowler Hall', 'Hughes Hall', 'McFadden Hall', 'Eppright Hall', 'Leonard Hall', 'Briggs Hall', 'Harrell Hall', 'Harrington Hall', 'Lamar Hall', 'Lucas Hall', 'Plank Hall', 'Sanders Hall', 'Spence Hall', 'Whiteley Hall', 'Utay Hall', 'Gainer Hall', 'Bizzell Hall', 'Parker Hall', 'Crocker Hall'],
+  [['Keathley Hall', 'keathley']]
+ ],
+ [
+  'Name a former Aggie football player',
+  [['Johnny Manziel', 'manziel', 'johnny football'], 'Mike Evans'],
+  ['Von Miller', 'Myles Garrett', 'Ryan Tannehill'],
+  [["De'Von Achane", 'devon achane', 'achane'], 'Christian Kirk', 'Kellen Mond', 'Kyler Murray', 'Kyle Allen', 'Josh Reynolds', 'Tyreek Chappell', 'Justin Madubuike', 'Erik McCoy'],
+  ['Jake Matthews', 'Trayveon Williams', 'Isaiah Spiller', 'Javorski Lane', 'Braden Mann', 'Ryan Swope', 'Zach Calzada', 'Haynes King', 'Randy Bullock', 'Trevor Knight', 'Speedy Noil', 'Demani Richardson', 'John Kimbrough', 'John David Crow', 'Dat Nguyen', 'Bucky Richardson', 'Aaron Glenn', 'Ray Childress', 'Yale Lary', 'Lester Hayes', 'Dante Hall', 'Bethel Johnson', 'Quinton Coryatt', 'Shane Lechler', 'Jason Glenn', 'Richmond Webb', 'Jacob Green'],
+  [['E. King Gill', 'e king gill', 'king gill']]
+ ],
+ [
+  'Name an engineering discipline at A&M',
+  [['Mechanical Engineering', 'meen', 'mech e', 'mechanical'], ['Computer Science', 'cs', 'cpsc']],
+  [['Electrical Engineering', 'ee', 'elen', 'electrical'], ['Computer Engineering', 'ce', 'cpen', 'computer'], ['Aerospace Engineering', 'aero', 'aerospace']],
+  [['Civil Engineering', 'cven', 'civil'], ['Chemical Engineering', 'chen', 'chemical'], ['Biomedical Engineering', 'bmen', 'biomedical'], ['Industrial & Systems Engineering', 'isen', 'industrial', 'industrial and systems'], ['Space Engineering', 'space'], ['Data Engineering', 'data']],
+  [['Petroleum Engineering', 'pete', 'petroleum'], ['Nuclear Engineering', 'nuen', 'nuclear'], ['Ocean Engineering', 'ocen', 'ocean'], ['Materials Science & Engineering', 'msen', 'materials science'], ['Environmental Engineering', 'even', 'environmental'], ['Architectural Engineering', 'aren', 'architectural'], ['Interdisciplinary Engineering', 'ited', 'interdisciplinary'], ['Electronic Systems Engineering Technology', 'eset'], ['Manufacturing & Mechanical Engineering Technology', 'mmet'], ['Industrial Distribution', 'id', 'idis'], ['Multidisciplinary Engineering Technology', 'mxet']],
+  [['Biological & Agricultural Engineering', 'baen', 'biological and agricultural', 'agricultural engineering']]
+ ],
+ [
+  'Name a restaurant in Century Square',
+  ['CAVA', ['Hopdoddy Burger Bar', 'hopdoddy'], ['Blaze Pizza', 'blaze'], ['PORTERS Dining + Bar', 'porters']],
+  [['Sweet Paris Crêperie', 'sweet paris', 'sweet paris creperie'], ['Lick Honest Ice Creams', 'lick'], "Tiff's Treats", 'Harvest Coffee'],
+  ['Houston Hot Chicken', 'Sharetea', ["Juanita's Tex Mex Cantina", 'juanitas', 'juanita'], 'CoCo Shrimp'],
+  [["Red's Ice House", 'reds', 'reds ice house'], ['4 Brothers NY Bagels', '4 brothers', 'four brothers'], 'Hey Sugar', ['The Canteen', 'canteen', 'the canteen restaurant and bar']],
+  [['1791 Whiskey Bar', '1791']]
+ ],
+ [
+  'Name a place to study on campus',
+  [['Evans Library', 'evans', 'sterling c evans'], ['MSC', 'Memorial Student Center']],
+  [['Zachry Engineering Complex', 'zach', 'zachry'], 'The Commons', ['Dorm', 'my dorm'], 'Starbucks'],
+  [['West Campus Library', 'wcl'], ['Business Library', 'blcc'], 'Wehner Building', 'Academic Building', 'Blocker Building', 'The Quad', 'Aggie Park', 'Rudder Tower'],
+  [['Evans Annex', 'annex', 'library annex'], 'The Gardens', ['MSC Flag Room', 'flag room'], 'Langford Architecture Center', 'Hullabaloo Hall', ['Emerging Technologies Building', 'etb'], ['Innovative Learning Classroom Building', 'ilcb'], ['Student Computing Center', 'scc'], ['Open Access Lab', 'oal'], ['Medical Sciences Library', 'msl'], 'Architecture Library', ['Policy Sciences & Economics Library', 'psel'], 'All Faiths Chapel', 'Horticulture Gardens', 'Century Tree', 'Fish Pond', 'Kelsey Reading Room'],
+  [['Cushing Memorial Library', 'cushing']]
+ ]
 ]
-export async function GET(){
- return Response.json({bank:bank.map(row=>({q:row[0],tiers:row.slice(1).map(g=>g.split('|'))}))})
+
+const prefixes = /^(the|texas a ?m|texas a and m|tamu|aggie)\s+/
+const suffixes = /\s+(hall|building|center|complex|library|memorial|tower|field|arena|stadium|pavilion|chapel|engineering|science|sciences|department|diner|restaurant|bar|cantina|ice house|ice creams|burger bar|pizza|coffee|bagels|ny bagels|creperie|whiskey bar|commons|apartments|dorm|practice)$/
+
+function norm(s: string): string {
+ let v = s
+  .normalize('NFKD')
+  .replace(/[\u0300-\u036f]/g, '')
+  .toLowerCase()
+  .replace(/&/g, ' and ')
+  .replace(/['’`]/g, '')
+  .replace(/[^a-z0-9]+/g, ' ')
+  .trim()
+ v = v.replace(prefixes, '')
+ while (suffixes.test(v)) v = v.replace(suffixes, '').trim()
+ return v.replace(/[^a-z0-9]/g, '')
 }
-export async function POST(req:Request){
- const {i,a}=await req.json() as {i:number,a?:string}
- const row=bank[i]
- if(!Number.isInteger(i)||!row)return Response.json({}, {status:400})
- const clean=(s:string)=>s.toLowerCase().replace(/^the /,'').replace(/ (hall|building|center)$/,'').replace(i===4?/ engineering$/:/$/,'').replace(/[^a-z0-9]/g,'')
- const r=typeof a==='string'&&clean(a)?row.slice(1).findIndex(g=>g.split('|').map(clean).includes(clean(a))):-1
- return Response.json({q:row[0],r})
+
+function editDist(a: string, b: string): number {
+ const m = a.length, n = b.length
+ if (Math.abs(m - n) > 2) return 3
+ const dp = Array.from({ length: m + 1 }, () => new Array<number>(n + 1).fill(0))
+ for (let i = 0; i <= m; i++) dp[i][0] = i
+ for (let j = 0; j <= n; j++) dp[0][j] = j
+ for (let i = 1; i <= m; i++) {
+  for (let j = 1; j <= n; j++) {
+   const cost = a[i - 1] === b[j - 1] ? 0 : 1
+   dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost)
+   if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+    dp[i][j] = Math.min(dp[i][j], dp[i - 2][j - 2] + 1)
+   }
+  }
+ }
+ return dp[m][n]
+}
+
+function matchesEntry(inputNorm: string, entry: Entry): boolean {
+ const forms = Array.isArray(entry) ? entry : [entry]
+ return forms.some((f) => {
+  const target = norm(f)
+  if (!target) return false
+  if (inputNorm === target) return true
+  const maxDist = target.length <= 4 ? 0 : target.length <= 7 ? 1 : 2
+  return maxDist > 0 && editDist(inputNorm, target) <= maxDist
+ })
+}
+
+function canonical(entry: Entry): string {
+ return Array.isArray(entry) ? entry[0] : entry
+}
+
+export async function GET() {
+ return Response.json({
+  bank: bank.map((row) => ({
+   q: row[0],
+   tiers: row.slice(1).map((group) => (group as Entry[]).map(canonical))
+  }))
+ })
+}
+
+export async function POST(req: Request) {
+ const { i, a } = (await req.json()) as { i: number; a?: string }
+ const row = bank[i]
+ if (!Number.isInteger(i) || !row) return Response.json({}, { status: 400 })
+ const inputNorm = typeof a === 'string' ? norm(a) : ''
+ const r = inputNorm
+  ? (row.slice(1) as Entry[][]).findIndex((group) => group.some((entry) => matchesEntry(inputNorm, entry)))
+  : -1
+ return Response.json({ q: row[0], r })
 }
