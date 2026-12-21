@@ -10,6 +10,16 @@ const tierTaglines=[
  "Gig'emmmmmm!!!!"
 ]
 const maxHeight=7*Math.max(...gain)
+function getDailyInfo(now=new Date()){
+ const start=new Date(2026,11,21)
+ const today=new Date(now.getFullYear(),now.getMonth(),now.getDate())
+ const dayNum=Math.max(1,Math.round((today.getTime()-start.getTime())/86400000)+1)
+ const nextMidnight=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1)
+ const ms=Math.max(0,nextMidnight.getTime()-now.getTime())
+ const hrs=Math.floor(ms/3600000),mins=Math.floor((ms%3600000)/60000),secs=Math.floor((ms%60000)/1000)
+ const pad=(n:number)=>String(n).padStart(2,'0')
+ return {dayNum,countdown:`${pad(hrs)}:${pad(mins)}:${pad(secs)}`}
+}
 function TierBadge({tier,color}:{tier:number,color:string}){
  return <svg className="tierBadge" viewBox="0 0 16 16" shapeRendering="crispEdges" style={{color}} aria-hidden="true">
   {tier===4&&<><rect x="2" y="10" width="12" height="3"/><rect x="2" y="5" width="2" height="5"/><rect x="7" y="3" width="2" height="7"/><rect x="12" y="5" width="2" height="5"/><rect x="4" y="8" width="3" height="2"/><rect x="9" y="8" width="3" height="2"/></>}
@@ -32,6 +42,7 @@ const canvas=useRef<HTMLCanvasElement>(null),world=useRef({maxHeight,home:true,h
 const [mode,M]=useState('home'),[q,Q]=useState(''),[runs,R]=useState<number[]>([]),[answers,setAnswers]=useState<string[]>([]),[time,T]=useState(25),[tip,F]=useState(''),[sound,S]=useState(true),[volume,setVolume]=useState(80),[markers,setMarkers]=useState(true),[best,B]=useState(0),[archive,setArchive]=useState<ArchiveEntry[]>([]),[panel,setPanel]=useState<Panel>('none'),[fromMenu,setFromMenu]=useState(false),[confirmReset,setConfirmReset]=useState(false)
 const [answer,setAnswer]=useState('')
 const [night,setNight]=useState(false)
+const [daily,setDaily]=useState(()=>getDailyInfo())
 const lock=useRef(false),deadline=useRef(0),pausedLeft=useRef<number|null>(null),audio=useRef<AudioContext|null>(null),version=useRef(0)
 const h=runs.reduce((s,v)=>s+(gain[v]||0),0),last=runs[runs.length-1]
 
@@ -161,6 +172,13 @@ useEffect(()=>{
 })
 
 useEffect(()=>{
+ if(mode!=='end'&&mode!=='home')return
+ setDaily(getDailyInfo())
+ const id=setInterval(()=>setDaily(getDailyInfo()),1000)
+ return ()=>clearInterval(id)
+},[mode])
+
+useEffect(()=>{
  if(mode!=='play')return
  if(panel!=='none'){
   if(pausedLeft.current===null)pausedLeft.current=Math.max(0,deadline.current-Date.now())
@@ -259,6 +277,7 @@ return <main className={night?'night':'day'}>
 <section className="title"><div>TEXAS A&M TRIVIA</div><h1>AGGIELLION</h1><strong className="heroSub">How high can Reveille fly?</strong></section>
 <footer className="homeMenu">
  <button className="primary" onClick={start}>PLAY</button>
+ <div className="dailyTag">DAILY GAME #{daily.dayNum}</div>
  <small>{best?'Personal best · '+best+' ft':'7 questions  ·  25 seconds each'}</small>
 </footer>
 </>:<>
@@ -288,10 +307,14 @@ return <main className={night?'night':'day'}>
  const curveY=82-62*Math.exp(-(((ratio-.46)/.22)**2))
  return <section className="endScreen" aria-label="Flight summary">
   <div className="endInner">
-   <div className="endTop"><span>AGGIELLION</span><span>FLIGHT COMPLETE</span></div>
+   <div className="endTop"><span>AGGIELLION</span><span>DAILY GAME #{daily.dayNum}</span></div>
    <div className="endHero">
     <h2>{h} pts</h2>
     <span>{h} ft climbed</span>
+   </div>
+   <div className="nextGameBox">
+    <span>NEXT GAME AT MIDNIGHT</span>
+    <b>{daily.countdown}</b>
    </div>
    <div className="curveWrap">
     <svg viewBox="0 0 320 100" aria-hidden="true">

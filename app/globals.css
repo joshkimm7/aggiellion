@@ -111,3 +111,8 @@ nav{flex-wrap:wrap;justify-content:flex-end}
 .title .heroSub{display:inline-block;background:transparent;padding:0;margin-top:4px;font-family:AggieArcade,system-ui;font-size:clamp(14px,2.2vh,20px);letter-spacing:.6px;color:#ffda84;text-shadow:0 2px 0 #450016,0 0 14px #280413cc}
 .homeMenu{grid-template-columns:1fr!important;width:min(240px,76%)!important;justify-items:center}
 .homeMenu .primary{width:100%;font-family:AggieArcade,system-ui;letter-spacing:2px;font-size:20px;padding:14px 20px}
+
+.dailyTag{font-family:AggieArcade,system-ui;font-size:13px;letter-spacing:1.4px;color:#ffda84;text-shadow:0 2px 4px #1d020b;margin-top:2px}
+.nextGameBox{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#1208169e;border:1px solid #ffffff30;padding:10px 14px;font-family:AggieArcade,system-ui}
+.nextGameBox span{font-size:11px;letter-spacing:1.2px;color:#e5d2dc}
+.nextGameBox b{font-size:16px;letter-spacing:1.5px;color:#ffda84}
