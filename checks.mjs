@@ -113,3 +113,8 @@ test('College Station midnight rolls the game over even on DST changes',()=>{
  }
  assert.equal(getDailyInfo(new Date('2026-12-22T06:00:00Z')).dayNum,2)
 })
+
+test('Piada and PORTERS have swapped Century Square rarities',async()=>{
+ for(const a of ['Piada','Piada Italian Street Food'])assert.equal((await guess(5,a)).r,0,a)
+ for(const a of ['Porters','Porters Bar','Porters Dining','PORTERS Dining + Bar'])assert.equal((await guess(5,a)).r,3,a)
+})

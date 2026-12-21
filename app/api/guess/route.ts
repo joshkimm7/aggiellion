@@ -1891,7 +1891,7 @@ const bank: Array<[string, Entry[], Entry[], Entry[], Entry[], [Entry]]> = [
    'CAVA',
    ['Hopdoddy Burger Bar', 'Hopdoddy'],
    ['Blaze Pizza', 'Blaze'],
-   ['PORTERS Dining + Bar', 'Porters', 'Porters Dining']
+   ['Piada Italian Street Food', 'Piada']
   ],
   // Sophomore (+30)
   [
@@ -1916,7 +1916,7 @@ const bank: Array<[string, Entry[], Entry[], Entry[], Entry[], [Entry]]> = [
    ['The Canteen Bar & Grill', 'Canteen', 'The Canteen', 'Canteen Restaurant and Bar'],
    ["Mo's Irish Pub", 'Mos Irish Pub', 'Mos'],
    ["Zoës Kitchen", 'Zoes Kitchen', 'Zoes'],
-   ['Piada Italian Street Food', 'Piada'],
+   ['PORTERS Dining + Bar', 'Porters', 'Porters Dining'],
    'Pokeworks',
    ['Mess Waffles, Etc.', 'Mess Waffles', 'Mess']
   ],
