@@ -1,3 +1,4 @@
+import { day2Bank } from './day2.ts'
 type Entry = string | [string, ...string[]]
 
 const bank: Array<[string, Entry[], Entry[], Entry[], Entry[], [Entry]]> = [
@@ -2050,6 +2051,8 @@ const bank: Array<[string, Entry[], Entry[], Entry[], Entry[], [Entry]]> = [
  ]
 ]
 
+bank.push(...day2Bank)
+
 // Share current housing with the study prompt. Exclude the historical entries after Utay.
 const housing = bank[2]
 const activeSenior = housing[4].slice(0, housing[4].findIndex(e => canonical(e) === 'Utay Hall') + 1)
@@ -2078,7 +2081,7 @@ function norm(s: string, qIdx = -1, stripDescriptors = true): string {
        .replace(/\s+(?:(?:group|private|quiet|floor) )?(?:study|studying) ?(?:rooms?|lounges?|spaces?|areas?|halls?|spots?)$/, '')
        .replace(/\s+(?:dorm rooms?|lounges?|common rooms?)$/, '')
  }
- if (qIdx === 6) {
+ if (qIdx === 6 || qIdx === 10) {
   // Allow branch names on either side of a restaurant name.
   const venue = /^(?:chick ?fil ?a|cfa|panda(?: express)?|starbucks|shake smart|smoothie king|houston (?:street|st) subs|copperhead jack s|salata|spin n stone pizza|aggie express)$/
   const branchless = v.replace(/^(?:the )?(?:msc|polo(?: road)?(?: garage)?|west campus(?: food hall)?|sbisa|underground|commons|evans|zachry|quad|rec center|southside|northside) /,'')
@@ -2090,13 +2093,16 @@ function norm(s: string, qIdx = -1, stripDescriptors = true): string {
  // Keep the stadium distinct from the library, including during typo matching.
  if (qIdx === 0 && /stadium$/.test(v) && /cush/.test(v)) return v.replace(/[^a-z0-9]/g,'')
  if (qIdx === 1) v = v.replace(/^(?:attending|going to|participating in|doing|saying|singing) (?:the )?(?:aggie )?/, '')
- if (qIdx === 3) v = v.replace(/^(?:qb|wr|rb|te|lb|de|dt|db|ol|quarterback|running back|wide receiver) /,'')
+ if (qIdx === 3 || qIdx === 8) v = v.replace(/^(?:qb|wr|rb|te|lb|de|dt|db|ol|quarterback|running back|wide receiver) /,'')
+ if (qIdx === 7) v = v.replace(/\s+(?:major|degree|degree program)$/, '')
+ if (qIdx === 12 || qIdx === 13) return v.replace(/[^a-z0-9]/g, '')
+ if (qIdx === 11 || qIdx === 9 || qIdx === 7) return v.replace(/[^a-z0-9]/g, '')
  const suf =
-  qIdx === 3
+  qIdx === 3 || qIdx === 8
    ? nameSuffixes
    : qIdx === 4
     ? engSuffixes
-    : qIdx === 5
+    : qIdx === 5 || qIdx === 10
      ? foodSuffixes
      : qIdx === 0 || qIdx === 2 || qIdx === 6
       ? commonSuffixes
@@ -2143,7 +2149,7 @@ const lookup = bank.map((row,i) => {
  const options: Array<{t:number,name:string,plain:string,full:string}> = []
  const lastNames = new Map<string,Set<string>>()
  const groups = row.slice(1) as Entry[][]
- if (i === 3) for (const entry of groups.flat()) {
+ if (i === 3 || i === 8) for (const entry of groups.flat()) {
   const name = canonical(entry)
   const last = name.replace(/\s+(jr\.?|sr\.?|ii|iii|iv)$/i,'').split(' ').pop()!
   const key = norm(last,i)
@@ -2153,7 +2159,7 @@ const lookup = bank.map((row,i) => {
  groups.forEach((group,t)=>group.forEach(entry=>{
   const name=canonical(entry)
   const forms=[...formsOf(entry)]
-  if (i===3) {
+  if (i===3 || i===8) {
    const last=name.replace(/\s+(jr\.?|sr\.?|ii|iii|iv)$/i,'').split(' ').pop()!
    if (norm(last,i).length>=3 && lastNames.get(norm(last,i))?.size===1) forms.push(last)
   }
@@ -2181,17 +2187,17 @@ export async function POST(req: Request) {
  const row = bank[i]
  if (!Number.isInteger(i) || !row) return Response.json({}, { status: 400 })
  const inputNorm = typeof a === 'string' ? norm(a, i) : ''
- if (!inputNorm || inputNorm.length > 100) return Response.json({ q: row[0], r: -1 })
+ if (!inputNorm || inputNorm.length > (i === 13 ? 200 : 100)) return Response.json({ q: row[0], r: -1 })
  const rawInput = norm(a!, i, false)
  const {raw,clean,options}=lookup[i]
  const r=raw.get(rawInput) ?? clean.get(inputNorm)
  if (r !== undefined) return Response.json({q:row[0],r})
  let bestDist = Infinity
  const closest = new Map<string, string>()
- if (inputNorm.length >= 3) {
+ if (inputNorm.length >= 3 && (i !== 12 || !/^\d+$/.test(inputNorm))) {
   for (const {t,name,plain,full} of options) {
      for (const [input, target] of [[inputNorm,plain],[rawInput,full]]) {
-      const early = i <= 2
+      const early = i <= 2 || (i >= 7 && i <= 10)
       const len = Math.min(input.length,target.length)
       if (target.length < 4 || len < 3) continue
       const maxDist = len >= 15 ? 4 : len >= (early ? 8 : 9) ? 3 : len >= (early ? 5 : 6) ? 2 : 1

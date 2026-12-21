@@ -7,7 +7,7 @@ for(const [i,a,r] of [[0,'MSC',0],[0,'Zach',1],[0,'Evans',2],[0,'Blocker',3],[0,
 }
 test('reveille tier has exactly one answer per question',async()=>{
  const data=await(await GET()).json()
- assert.equal(data.bank.length,7)
+ assert.equal(data.bank.length,14)
  for(const item of data.bank)assert.equal(item.tiers[4].length,1)
 })
 
@@ -117,4 +117,24 @@ test('College Station midnight rolls the game over even on DST changes',()=>{
 test('Piada and PORTERS have swapped Century Square rarities',async()=>{
  for(const a of ['Piada','Piada Italian Street Food'])assert.equal((await guess(5,a)).r,0,a)
  for(const a of ['Porters','Porters Bar','Porters Dining','PORTERS Dining + Bar'])assert.equal((await guess(5,a)).r,3,a)
+})
+
+test('December 22 uses a separate daily question set',()=>{
+ assert.deepEqual(questionsFor(1),[0,1,2,3,4,5,6])
+ assert.deepEqual(questionsFor(2),[7,8,9,10,11,12,13])
+})
+test('Day two accepts official answers and aliases',async()=>{
+ for (const [i,a] of [[7,'CPSC'],[7,'Electrical Engineering major'],[8,'Marcel Reed'],[8,'Reed'],[9,'Swimming'],[9,'Track and Field'],[10,'Panda Express at Polo'],[10,'CFA'],[11,'Aggie Coding Club'],[11,'ACC'],[12,'Route 08'],[12,'8'],[12,'Howdy'],[13,'ENGR102'],[13,'Engineering Lab I - Computation'],[13,'Calculus 1'],[13,'MATH 151']]){
+  const result=await guess(i,a)
+  assert.ok(result.r>=0, a+': '+JSON.stringify(result))
+ }
+ assert.equal((await guess(8,'Johnny Manziel')).r,-1)
+ assert.equal((await guess(12,'999')).r,-1)
+ assert.equal((await guess(13,'NOTREAL 999')).r,-1)
+})
+test('Every new canonical entry returns its listed rarity',async()=>{
+ const {bank}=await (await GET()).json()
+ for(let i=7;i<=13;i++)for(const [tier,entries] of bank[i].tiers.entries()){
+  for(const answer of entries)assert.equal((await guess(i,answer)).r,tier,i+': '+answer)
+ }
 })
