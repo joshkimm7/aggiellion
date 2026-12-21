@@ -70,3 +70,29 @@ test('current housing and dining locations are valid for studying',async()=>{
   assert.ok((await guess(6,a)).r>=0,a)
  }
 })
+
+test('Cushing names and typos resolve to the library',async()=>{
+ for(const i of [0,6]){
+  const tier=(await guess(i,'Cushing Memorial Library')).r
+  assert.ok(tier>=0)
+  for(const a of ['Cushing','Cushing Library','Cushing Lib','Cushing Memorial Library & Archives'])assert.equal((await guess(i,a)).r,tier,a)
+  for(const a of ['cushign','cushin','cushng library','cushing libary','cushinng','cuhsing library']){
+   assert.equal((await guess(i,a)).suggestion,'Cushing Memorial Library',a)
+  }
+ }
+ assert.equal((await guess(0,'cushing stadiun')).suggestion,'E.B. Cushing Stadium')
+})
+test('expanded traditions and former players',async()=>{
+ for(const a of ['hissing','mugging down','ball 5','roll call of the absent','throwing yell leaders in the fish pond','not walking on the grass at the MSC','saw em off','ring dunking']) assert.ok((await guess(1,a)).r>=0,a)
+ for(const a of ['Sirr Parker','Jorvorskie Lane','Trey Zuhn','Roy Young','Jaxson Appel','Kimbrough','Johnny Football','QB Ryan Tannehill'])assert.ok((await guess(3,a)).r>=0,a)
+ assert.equal((await guess(3,'johnny manzel')).suggestion,'Johnny Manziel')
+})
+
+test('every tradition and football name scores at its listed tier',async()=>{
+ const {bank}=await (await GET()).json()
+ for(const i of [1,3]){
+  for(const [r,entries] of bank[i].tiers.entries()){
+   for(const a of entries) assert.equal((await guess(i,a)).r,r,a)
+  }
+ }
+})
