@@ -1,4 +1,4 @@
-export function scene(canvas: HTMLCanvasElement,state:{height:number,home:boolean,night:boolean}){
+export function scene(canvas: HTMLCanvasElement,state:{maxHeight:number,height:number,home:boolean,night:boolean}){
 const c=canvas.getContext('2d')!
 let frame=0,alt=0,last=0,flight=0
 const campus=new Image()
@@ -16,11 +16,11 @@ function draw(t:number){
  if(!w||!h)return
  if(canvas.width!==w*2||canvas.height!==h*2){canvas.width=w*2;canvas.height=h*2;c.setTransform(2,0,0,2,0,0)}
  const dt=Math.min(60,t-last);last=t
- alt+=(state.height-alt)*(1-Math.exp(-dt/290))
+ alt=state.height===0?0:alt+(state.height-alt)*(1-Math.exp(-dt/290))
  const flying=state.height-alt>1,N=state.night
- const level=Math.min(1,alt/280)
+ const level=Math.min(1,alt/state.maxHeight)
  const sky=c.createLinearGradient(0,0,0,h*.83)
- // Interpolate the sky separately so the campus never changes position or scale.
+ // The sky changes gradually across the entire seven-round ascent.
  const mix=(a:number[],b:number[])=>'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*level)).join(',')+')'
  sky.addColorStop(0,N?mix([24,27,71],[4,7,32]):mix([87,172,244],[58,74,163]))
  sky.addColorStop(.56,N?mix([77,77,145],[30,38,93]):mix([164,222,255],[222,127,163]))
@@ -52,54 +52,80 @@ function draw(t:number){
  r(x-6*k,y,46*k,k,N?'#394b83':'#c6e7fb');r(x+40*k,y+2*k,18*k,k,N?'#45528a':'#effaff')
  }
  c.globalAlpha=1
- if(campus.naturalWidth){
+ if(campus.naturalWidth && alt<90){
  const height=Math.min(h*.52,Math.max(w/3,h*.32))
  const width=Math.max(w,Math.min(w*1.32,height*3))
- c.drawImage(campus,(w-width)/2,h-height,width,height)
- }
- const brick=N?'#794354':'#b65d46',light=N?'#b37b73':'#e79767',stone=N?'#b59da1':'#f7ddb0',shade=N?'#553048':'#854033',glass=N?'#ffcb73':'#375569',dark=N?'#1d1a38':'#4f2930',red='#590620'
- if(!state.home){
- // Bell tower
- const half=Math.floor(Math.min(49,w*.117)),l=m-half
- const base=state.home?h*.69:h*.66+alt*2.45,top=state.home?base:base-150*2.45
- r(l-2,top,2*half+4,h+400,dark)
- for(let j=0;j<160;j++){
- let yy=Math.round(top+j*5)
- if(yy>h||yy< -5)continue
- r(l,yy,half*2,5,brick)
- for(let x=l+j%2*5;x<m+half-8;x+=10)r(x,yy,9,4,rnd(j+x)>.48?'#ffe7af25':'#44122826')
- }
- for(let x of [l,m+half-9]){
- r(x,top,10,h+420,shade);r(x,top,7,h+420,light);r(x,top,2,h+420,stone)
- for(let j=0;j<110;j++)r(x,top+j*12,8,1,shade)
- }
- for(let i=0;i<8;i++){
- let yy=top+18+i*55
- r(m-9,yy,18,33,shade);r(m-6,yy+2,12,28,dark);r(m-4,yy+4,8,25,glass);r(m-1,yy+3,2,26,dark)
- for(let k=1;k<4;k++)r(m-5,yy+7*k,10,1,dark)
- r(m-12,yy+32,24,3,stone)
+ c.drawImage(campus,(w-width)/2,h-height+height*alt/90,width,height)
  }
  if(!state.home){
- for(let i=0;i<=425;i+=25){let yy=base-i*2.45;r(l-15,yy,10,1,dark);r(l-53,yy-7,36,13,'#41091ed9');label(i+' ft',l-35,yy+2,7)}
- r(l,top-84,2*half,84,brick)
- for(let i=-1;i<=1;i++){
- let x=m+i*half*.56,a=Math.floor(half*.21)
- r(x-a,top-39,a*2,35,dark);r(x-a+2,top-42,a*2-4,4,dark)
- for(let j=0;j<8;j++)r(x-a+1,top-37+j*4,a*2-2,2,shade)
+ // Albritton-inspired elevation. The roof coincides with the best possible run.
+ const half=Math.floor(Math.min(46,w*.113)),left=m-half,face=Math.round(half*1.48),side=2*half-face
+ const corner=left+face,scale=Math.min(2.5,h/158),base=h*.56+alt*scale
+ const top=Math.round(base-state.maxHeight*scale),deck=top+face*.83
+ const warm=N?'#ae785a':'#eaae5f',shadow=N?'#68424a':'#ad663b',cream=N?'#efc18e':'#ffdf9c',ink=N?'#211b2d':'#503326'
+ const sideShift=side*.33
+ function elevation(x:number,width:number,isSide:boolean){
+ c.save()
+ c.translate(x,Math.round(deck)+(isSide?0:sideShift*.48))
+ c.transform(1,isSide?.33:-sideShift*.48/width,0,1,0,0)
+ const wall=c.createLinearGradient(0,0,width,0)
+ wall.addColorStop(0,isSide?shadow:warm)
+ wall.addColorStop(1,isSide?(N?'#412d3a':'#955332'):(N?'#93614d':'#dc994d'))
+ c.fillStyle=wall;c.fillRect(-.25,0,width+.5,h+60-deck)
+ const center=width/2
+ const span=scale*25
+ for(let i=0;i<state.maxHeight/25;i++){
+ const y=Math.round(base-deck-i*span)
+ if(y+deck>h+span||y<face*.93)continue
+ r(0,y+span*0.48,width,1,'#5f291c42')
+ r(0,y+span*0.48+1,width,1,'#fff5c723')
+ const slot=Math.max(2,Math.round(width*.045))
+ r(center-slot/2-1,y-8,slot+2,17,'#5b2d253d')
+ r(center-slot/2,y-8,slot,15,ink)
+ for(let j=0;j<4;j++)r(center-slot/2,y-6+j*3,slot,1,N?'#ffd77a':'#976344')
+ r(center-slot/2-1,y+7,slot+2,2,cream)
  }
- for(let i of [-86,-48,-3]){r(l-5,top+i,half*2+10,6,dark);r(l-6,top+i,half*2+12,3,stone)}
- for(let [rad,col] of [[18,dark],[16,stone],[14,'#fff2bf']] as const){c.fillStyle=col;c.beginPath();c.arc(m,top-65,rad,0,Math.PI*2);c.fill()}
- for(let i=0;i<12;i++)r(m+Math.sin(i*Math.PI/6)*12-1,top-66+Math.cos(i*Math.PI/6)*12,2,2,dark)
- r(m-1,top-75,2,11,dark);r(m,top-66,8,2,dark)
- for(let i=0;i<24;i++)r(m-half*i/23,top-110+i,half*2*i/23,1,N?'#292440':'#4c595e')
- r(m,top-135,1,26,dark);r(m,top-135,24,14,red);label('A&M',m+12,top-125,8)
+ // Recessed bell chamber with limestone piers and a square cornice.
+ const cap=-face*.83
+ r(0,cap,width,-cap,ink)
+ for(let j=0;j<6;j++)r(0,cap+10+j*6,width,1,'#00000030')
+ const count=isSide?4:8
+ for(let j=0;j<count;j++){
+ const x=j*width/count,pier=Math.max(2,width/count*.51)
+ r(x,cap+4,pier,-cap-6,isSide?warm:cream)
+ r(x+pier-1,cap+4,1,-cap-6,shadow)
  }
- r(l-6,top-4,half*2+12,9,shade);r(l-6,top-5,half*2+12,4,stone)
+ r(width-2,cap+3,2,-cap,shadow)
+ for(const y of [cap,-5]){
+ r(-1,y,width+2,8,isSide?warm:cream)
+ r(-1,y+7,width+2,2,'#48221775')
+ r(0,y+span*0.48,width,1,'#fff2c7')
+ }
+ // Same time on both projected faces.
+ c.translate(center,face*.49);c.scale(width/face,1)
+ const radius=face*.184
+ for(const [size,color] of [[radius+2,cream],[radius+1,ink],[radius,N?'#ffeaad':'#e7e8da']] as const){
+ c.fillStyle=color;c.beginPath();c.arc(0,0,size,0,Math.PI*2);c.fill()
+ }
+ c.fillStyle='#302c33'
+ for(let i=0;i<12;i++){
+ c.fillRect(-.55,-radius+1,1.1,i%3===0?radius*.24:radius*.13);c.rotate(Math.PI/6)
+ }
+ c.lineWidth=1.25;c.strokeStyle='#302c33';c.beginPath()
+ c.moveTo(-radius*.46,-radius*.31);c.lineTo(0,0);c.lineTo(radius*.53,-radius*.57);c.stroke()
+ c.restore()
+ }
+ elevation(left,face,false);elevation(corner,side,true)
+ for(let i=0;i<=state.maxHeight;i+=25){
+ const y=base-i*scale
+ if(y<0||y>h)continue
+ r(left-14,y,10,1,N?cream:ink);r(left-53,y-7,36,13,'#41091ed9');label(i+' ft',left-35,y+2,7)
+ }
  }
  flight+=((state.home?0:1)-flight)*(1-Math.exp(-dt/330))
  const s=Math.min(h/257,w/145,2.2)*(1-.16*flight)
  const sweep=Math.min(w*.145,h*.22)
- const dx=m+Math.sin(t*.00124)*sweep*(1-flight)+flight*(Math.floor(Math.min(49,w*.117))+Math.min(w*.18,44*s)+Math.sin(t*.002)*Math.min(w*.025,10))
+ const dx=m+Math.sin(t*.00124)*sweep*(1-flight)+flight*(Math.floor(Math.min(46,w*.113))+Math.min(w*.18,44*s)+Math.sin(t*.002)*Math.min(w*.025,10))
  const dy=h*(.514+.047*flight)+Math.sin(t*.00248)*h*.033-Math.sin(flight*Math.PI)*h*.055-(flying?10:0)
  pen.setTransform(1,0,0,1,38,29);pen.clearRect(-38,-29,76,76);dog(pen,t,flying)
  c.save();c.imageSmoothingEnabled=false;c.translate(Math.round(dx),Math.round(dy))

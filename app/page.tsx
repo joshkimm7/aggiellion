@@ -2,13 +2,14 @@
 import {useEffect,useRef,useState} from 'react'
 import {scene} from './scene'
 const tiers=['Fish','Sophomore','Junior','Senior','Reveille'],gain=[12,20,30,45,60],colors=['#fff','#7cf2af','#78caff','#df93ff','#ffc955']
+const maxHeight=7*Math.max(...gain)
 async function check(i:number,a=''){
 const response=await fetch('/api/guess',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({i,a}),signal:AbortSignal.timeout(5000)})
 if(!response.ok)throw Error()
 return response.json() as Promise<{q:string,r:number}>
 }
 export default function Game(){
-const canvas=useRef<HTMLCanvasElement>(null),world=useRef({home:true,height:0,night:false}),input=useRef<HTMLInputElement>(null)
+const canvas=useRef<HTMLCanvasElement>(null),world=useRef({maxHeight,home:true,height:0,night:false}),input=useRef<HTMLInputElement>(null)
 const [mode,M]=useState('home'),[q,Q]=useState(''),[runs,R]=useState<number[]>([]),[time,T]=useState(25),[tip,F]=useState(''),[sound,S]=useState(true),[best,B]=useState(0),[help,H]=useState(false)
 const [night,setNight]=useState(false)
 const lock=useRef(false),deadline=useRef(0),audio=useRef<AudioContext|null>(null),version=useRef(0)
@@ -58,8 +59,8 @@ return <main className={night?"night":"day"}>
 <div className="dots">{Array.from({length:7},(_,i)=><i key={i} style={{background:i<runs.length?colors[runs[i]]||'#7a627a':'transparent',borderColor:i===runs.length?'white':'#ffffff44'}}/>)}</div>
 {mode==='play'?<>
 <article><small>QUESTION {runs.length+1} / 7</small><h2>{q}</h2><span>Rarer answers fly higher</span></article>
-<form onSubmit={e=>{e.preventDefault();submit()}}><div className="info"><b>{Math.ceil(time)}s</b><span role="status">{tip}</span><button type="button" onClick={()=>finish(-1)}>Skip ›</button></div><div className="line"><div style={{width:time/25*100+'%',background:time<4?'#ff647b':'#ffcc63'}}/></div><div className="entry"><input ref={input} maxLength={100} autoComplete="off" placeholder="Type your answer" aria-label="Answer"/><button>Fly ↑</button></div></form></>:mode==='end'?<aside><small>FLIGHT COMPLETE</small><h2>{h} ft</h2><p>{h>=150?'You cleared the tower!':'Aim for 150 ft next time.'}</p><p>{runs.filter(x=>x>=0).length}/7 correct · Best {best} ft</p><button className="primary" onClick={start}>Play again</button><button onClick={()=>{world.current.home=true;world.current.height=0;M('home')}}>Back home</button></aside>:<article><h2 style={{color:colors[last]}}>{mode==='load'?'Get ready…':mode==='error'?'Couldn’t connect':last<0?'No lift':tiers[last]+'  +'+gain[last]+' ft'}</h2>{mode==='error'&&<button onClick={()=>load(runs.length)}>Retry</button>}</article>}
+<form onSubmit={e=>{e.preventDefault();submit()}}><div className="info"><b>{Math.ceil(time)}s</b><span role="status">{tip}</span><button type="button" onClick={()=>finish(-1)}>Skip ›</button></div><div className="line"><div style={{width:time/25*100+'%',background:time<4?'#ff647b':'#ffcc63'}}/></div><div className="entry"><input ref={input} maxLength={100} autoComplete="off" placeholder="Type your answer" aria-label="Answer"/><button>Fly ↑</button></div></form></>:mode==='end'?<aside><small>FLIGHT COMPLETE</small><h2>{h} ft</h2><p>{h===maxHeight?'Perfect flight!':h+' of '+maxHeight+' possible feet'}</p><p>{runs.filter(x=>x>=0).length}/7 correct · Best {best} ft</p><button className="primary" onClick={start}>Play again</button><button onClick={()=>{world.current.home=true;world.current.height=0;M('home')}}>Back home</button></aside>:<article><h2 style={{color:colors[last]}}>{mode==='load'?'Get ready…':mode==='error'?'Couldn’t connect':last<0?'No lift':tiers[last]+'  +'+gain[last]+' ft'}</h2>{mode==='error'&&<button onClick={()=>load(runs.length)}>Retry</button>}</article>}
 </>}
-{help&&<aside><h2>How to play</h2><p>Give one answer per question. You have 25 seconds and can retry misses. Fly 150 ft to clear the tower.</p>{tiers.map((s,i)=><div className="tier" key={s} style={{color:colors[i]}}>{s}<b>+{gain[i]} ft</b></div>)}<button className="primary" onClick={()=>H(false)}>Got it</button></aside>}
+{help&&<aside><h2>How to play</h2><p>Give one answer per question. You have 25 seconds and can retry misses. All seven answers add to your height. A perfect flight reaches {maxHeight} ft.</p>{tiers.map((s,i)=><div className="tier" key={s} style={{color:colors[i]}}>{s}<b>+{gain[i]} ft</b></div>)}<button className="primary" onClick={()=>H(false)}>Got it</button></aside>}
 </main>
 }

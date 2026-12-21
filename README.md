@@ -1,6 +1,6 @@
 # Aggiellion
 
-Seven Texas A&M trivia rounds, 25 seconds each. Rarer answers lift Reveille higher. Clear 150 feet to beat the tower.
+Seven Texas A&M trivia rounds, 25 seconds each. Rarer answers lift Reveille higher. All seven rounds contribute to your total, up to 420 feet.
 
 Use Node.js 24 or newer. Run `npm install`, `npm test`, `npm run build`, then `npm start`. Open http://localhost:3000 or set PORT on your Node host. Deploy the whole project because the answer route needs the server. Rebuild after UI changes.
 
