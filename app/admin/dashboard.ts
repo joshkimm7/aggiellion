@@ -16,7 +16,7 @@ async function authorized(req:Request,secret:string){
  if(!/^\d+$/.test(exp)||Number(exp)<=Date.now()||Number(exp)>Date.now()+12*3600000||!nonce||!sig)return false
  return equal(sig,await mac(secret,exp+'.'+nonce))
 }
-const headers={'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"}
+const headers={'Cache-Control':'no-store','X-Robots-Tag':'noindex, nofollow','X-Content-Type-Options':'nosniff','X-Frame-Options':'DENY','Referrer-Policy':'same-origin','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"}
 function html(body:string,status=200){
  return new Response('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Aggiellion Admin</title><style>'+css+'</style>'+body+'</html>',{status,headers:{...headers,'Content-Type':'text/html; charset=utf-8'}})
 }

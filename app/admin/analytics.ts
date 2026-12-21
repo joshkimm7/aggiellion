@@ -31,7 +31,11 @@ export async function initialize(db:Database){
 }
 const uuid=(x:unknown):x is string=>typeof x==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x)
 const validDay=(x:unknown):x is number=>Number.isInteger(x)&&Number(x)>=1&&Number(x)<=getDailyInfo().dayNum
-const sameOrigin=(request:Request)=>!request.headers.get('origin')||request.headers.get('origin')===new URL(request.url).origin
+const sameOrigin=(request:Request)=> {
+ const origin=request.headers.get('origin'),site=request.headers.get('sec-fetch-site')
+ if(site==='cross-site'||site==='same-site')return false
+ return site==='same-origin'||!origin||origin===new URL(request.url).origin
+}
 export {sameOrigin}
 function cleanAnswer(a:string){
  const value=a.normalize('NFKC').replace(/[\u0000-\u001f\u007f]/g,' ').trim().replace(/\s+/g,' ').slice(0,180)
