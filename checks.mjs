@@ -210,8 +210,8 @@ async function googleLogin(env,identity={email:'owner@example.com',email_verifie
  globalThis.fetch=async(url,options)=>{
   calls++
   if(url==='https://oauth2.googleapis.com/token'){
-   assert.equal(options.body.get('redirect_uri'),testOrigin+'/admin/google/callback')
-   assert.ok(options.body.get('code_verifier'))
+   assert.equal(new URLSearchParams(options.body).get('redirect_uri'),testOrigin+'/admin/google/callback')
+   assert.ok(new URLSearchParams(options.body).get('code_verifier'))
    return Response.json({access_token:'test-only',token_type:'Bearer'})
   }
   assert.equal(url,'https://openidconnect.googleapis.com/v1/userinfo')

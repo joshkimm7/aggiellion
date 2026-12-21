@@ -52,22 +52,23 @@ export async function beginGoogle(cfg:Config){
  url.search=new URLSearchParams({client_id:cfg.id,redirect_uri:callback,response_type:'code',scope:'openid email',state,code_challenge:b64(await sha(verifier)),code_challenge_method:'S256',prompt:'select_account'}).toString()
  return {location:url.toString(),cookie:setCookie(stateCookie,stateValue,stateDuration)}
 }
-export async function finishGoogle(req:Request,cfg:Config,fetcher:typeof fetch=fetch):Promise<{cookie?:string,error?:string}>{
+export async function finishGoogle(req:Request,cfg:Config,fetcher:typeof fetch=(input,init)=>fetch(input,init)):Promise<{cookie?:string,error?:string}>{
  const url=new URL(req.url)
  const parts=await validated(cfg,'state',cookie(req,stateCookie),3,stateDuration)
  const code=url.searchParams.get('code'),returnedState=url.searchParams.get('state')
  if(url.origin!==origin||!parts||!code||!returnedState||!await equal(returnedState,parts[1])||url.searchParams.has('error'))return {error:'Sign-in expired or cancelled. Please try again.'}
+ let stage='token exchange'
  try{
-  const token=await fetcher('https://oauth2.googleapis.com/token',{method:'POST',redirect:'error',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:cfg.id,client_secret:cfg.secret,code,code_verifier:parts[2],grant_type:'authorization_code',redirect_uri:callback})})
+  const token=await fetcher('https://oauth2.googleapis.com/token',{method:'POST',redirect:'error',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:cfg.id,client_secret:cfg.secret,code,code_verifier:parts[2],grant_type:'authorization_code',redirect_uri:callback}).toString()})
   if(!token.ok){const failure=await token.json().catch(()=>({})) as {error?:string};const code=['invalid_client','invalid_grant','redirect_uri_mismatch','invalid_request','unauthorized_client'].includes(failure.error||'')?failure.error:'exchange_failed';return {error:'Google token exchange failed ('+token.status+', '+code+'). Please try again.'}}
-  const data=await token.json() as {access_token?:string,token_type?:string}
+  stage='token response';const data=await token.json() as {access_token?:string,token_type?:string}
   if(typeof data.access_token!=='string'||data.token_type?.toLowerCase()!=='bearer')return {error:'Google returned an invalid token response. Please try again.'}
   // UserInfo comes directly from Google over TLS, using the access token
   // exchanged by this server. Never trust a browser-supplied email/token.
-  const info=await fetcher('https://openidconnect.googleapis.com/v1/userinfo',{headers:{Authorization:'Bearer '+data.access_token},redirect:'error'})
+  stage='identity lookup';const info=await fetcher('https://openidconnect.googleapis.com/v1/userinfo',{headers:{Authorization:'Bearer '+data.access_token},redirect:'error'})
   if(!info.ok)return {error:'Google identity lookup failed ('+info.status+'). Please try again.'}
-  const identity=await info.json() as {email?:string,email_verified?:boolean,sub?:string}
+  stage='identity response';const identity=await info.json() as {email?:string,email_verified?:boolean,sub?:string}
   if(identity.email_verified!==true||typeof identity.sub!=='string'||!identity.sub||typeof identity.email!=='string'||identity.email.toLowerCase()!==cfg.email)return {error:'This Google account is not authorized.'}
   return {cookie:setCookie(session,await signed(cfg,'session',(Date.now()+signInDuration*1000)+'.'+random()),signInDuration)}
- }catch{return {error:'Google sign-in service could not be reached. Please try again.'}}
+ }catch(err){const msg=err instanceof Error?err.message:'';const why=/illegal invocation/i.test(msg)?'invalid invocation':/fetch failed|network|connection|dns/i.test(msg)?'network error':/redirect/i.test(msg)?'unexpected redirect':/json/i.test(msg)?'invalid response':'service error';return {error:'Google sign-in '+stage+' failed ('+why+'). Please try again.'}}
 }
