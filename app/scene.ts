@@ -1,4 +1,4 @@
-export function scene(canvas: HTMLCanvasElement,state:{maxHeight:number,height:number,home:boolean,night:boolean}){
+export function scene(canvas: HTMLCanvasElement,state:{maxHeight:number,height:number,home:boolean,night:boolean,markers?:boolean}){
 const c=canvas.getContext('2d')!
 let frame=0,alt=0,last=0,flight=0,camera=0,startHeight=0,target=0,elapsed=2000
 const valley=new Image()
@@ -28,11 +28,12 @@ function draw(t:number){
  const ease=(v:number)=>{const u=Math.max(0,Math.min(1,v));return u*u*(3-2*u)}
  alt=startHeight+(target-startHeight)*ease(elapsed/1080)
  camera=startHeight+(target-startHeight)*ease((elapsed-155)/1220)
- flight+=((state.home?0:1)-flight)*(1-Math.exp(-dt/330))
+ flight+=((state.home?0:1)-flight)*(1-Math.exp(-dt/380))
+ const zoom=1+.12*flight
  const scale=Math.min(3.2,h/137)
  const focus=h*(.596+.073*Math.exp(-camera/36))
  const base=focus+camera*scale
- const flying=state.height-alt>1,N=state.night
+ const flying=state.height-alt>1||(!state.home&&flight<.92),N=state.night
  const level=Math.min(1,camera/state.maxHeight)
  const sky=c.createLinearGradient(0,0,0,h*.83)
  // The sky changes gradually across the entire seven-round ascent.
@@ -83,6 +84,7 @@ function draw(t:number){
  const width=Math.max(w,Math.min(w*1.32,height*3))
  c.drawImage(campus,(w-width)/2,h-height+height*camera/100,width,height)
  }
+ c.save();c.translate(m,h*.65);c.scale(zoom,zoom);c.translate(-m,-h*.65)
  // Albritton-inspired elevation. The roof coincides with the best possible run.
  const half=Math.floor(Math.min(w*.132,h*.186,88)),left=m-half,face=Math.round(half*1.64),side=2*half-face
  const corner=left+face
@@ -131,39 +133,59 @@ function draw(t:number){
  halo.addColorStop(0,N?'#ffa62a66':'#ffc45333');halo.addColorStop(1,'#ffa62a00')
  c.fillStyle=halo;c.fillRect(center-size,y-size,size*2,size*2)
  }
- // Extend the same masonry to the lawn. Only the last few courses widen.
+ // Ground-level limestone plinth and stepped base in the same 2-face perspective.
  const sill=base-deck+h*.275
- const door=Math.min(face*.48,h*.139)
- if(sill+deck-door-14<h){
- const lintel=sill-door
- r(-2,sill-10,width+4,11,isSide?shadow:warm)
- r(-3,sill-11,width+6,2,isSide?warm:cream)
- r(-3,sill-9,width+6,1,ink)
- if(!isSide){
- const radius=door*.32,axis=lintel+radius
- function arch(size:number,color:string){
- c.fillStyle=color;c.beginPath();c.arc(center,axis,size,Math.PI,2*Math.PI)
- c.lineTo(center+size,sill);c.lineTo(center-size,sill);c.closePath();c.fill()
- }
- arch(radius+4,shadow);arch(radius+2,cream);arch(radius,ink)
- arch(radius*.81,N?'#ffd780':'#e0a563')
- for(let j=1;j<6;j++){
- c.save();c.translate(center,axis);c.rotate(Math.PI*j/6);r(-radius*.84,0,radius*.84,1,ink);c.restore()
- }
- r(center-radius,axis,2*radius,sill-axis,ink)
- for(const d of [-1,1]){
- const x=center+d*radius*.41
- r(x-radius*.37,axis+2,radius*.74,sill-axis-3,'#551a25')
- r(x-radius*.24,axis+4,radius*.48,door*.25,N?'#ffd47d':'#bc7e44')
- r(x,axis+4,1,door*.25,ink);r(center+d*3,axis+door*.34,1,4,cream)
- const lamp=center+d*width*.33
- r(lamp-3,axis,6,10,ink);r(lamp-2,axis+1,4,7,'#ffd368')
- r(lamp-4,axis-1,8,2,ink)
- const glow=c.createRadialGradient(lamp,axis+4,0,lamp,axis+4,12)
- glow.addColorStop(0,'#ffdd7299');glow.addColorStop(1,'#ffbb4200')
- c.fillStyle=glow;c.fillRect(lamp-12,axis-8,24,24)
- }
- }
+ const door=Math.min(face*.44,h*.135)
+ if(sill+deck-door-16<h){
+  const plinthY=Math.round(sill)
+  const stepH=Math.max(3,Math.round(h*.012))
+  for(let j=0;j<4;j++){
+   const pad=j*2
+   const y=plinthY+j*stepH
+   r(-pad,y,width+pad*2,stepH+1,j===0?(isSide?shadow:cream):(isSide?(N?'#412d3a':'#8e4f31'):(N?'#573746':'#a8643c')))
+   r(-pad,y,width+pad*2,1,j===0?(isSide?cream:'#fff4d2'):(isSide?warm:cream))
+   r(-pad,y+stepH,width+pad*2,1,ink)
+  }
+  if(!isSide){
+   const dw=Math.max(14,Math.round(face*.34))
+   const dh=Math.max(18,Math.round(door))
+   const dx=Math.round(center-dw/2)
+   const dy=plinthY-dh
+   const frame=Math.max(2,Math.round(dw*.12))
+   // Stepped limestone portal frame matching the bell-chamber piers
+   r(dx-frame,dy-frame,dw+frame*2,dh+frame,ink)
+   r(dx-frame+1,dy-frame+1,dw+frame*2-2,dh+frame-1,cream)
+   r(dx-frame+2,dy-frame+2,dw+frame*2-4,2,'#fff4d2')
+   r(dx+dw+frame-2,dy-frame+1,1,dh+frame-1,shadow)
+   // Recessed portal opening with stepped pixel arch top
+   r(dx,dy,dw,dh,ink)
+   const archH=Math.max(4,Math.round(dh*.24))
+   r(dx+2,dy+2,dw-4,archH-2,N?'#ffbe55':'#e5ab68')
+   r(dx+Math.round(dw/2)-1,dy+2,2,archH-2,ink)
+   r(dx+1,dy+archH,dw-2,2,cream)
+   // Double doors flush with the limestone threshold
+   const doorTop=dy+archH+2
+   const doorH=plinthY-doorTop
+   if(doorH>4){
+    const halfW=Math.floor((dw-3)/2)
+    for(const sideX of [dx+1,dx+dw-1-halfW]){
+     r(sideX,doorTop,halfW,doorH,N?'#4b1723':'#63212c')
+     r(sideX+1,doorTop+1,halfW-2,Math.max(2,Math.round(doorH*.45)),N?'#6b2434':'#7f2d3a')
+     r(sideX+Math.floor(halfW/2),doorTop+1,1,doorH-2,'#2d0d16')
+    }
+    r(dx+Math.round(dw/2)-2,doorTop+Math.round(doorH*.48),1,3,cream)
+    r(dx+Math.round(dw/2)+1,doorTop+Math.round(doorH*.48),1,3,cream)
+   }
+   // Matching pixel sconces flanking the portal
+   for(const d of [-1,1]){
+    const lx=Math.round(center+d*(dw/2+frame+Math.max(4,width*.09)))
+    const ly=Math.round(dy+dh*.36)
+    r(lx-2,ly-1,5,2,ink);r(lx-1,ly,3,5,ink);r(lx,ly+1,1,3,'#ffd873')
+    const glow=c.createRadialGradient(lx,ly+2,0,lx,ly+2,10)
+    glow.addColorStop(0,'#ffdd7277');glow.addColorStop(1,'#ffbb4200')
+    c.fillStyle=glow;c.fillRect(lx-10,ly-8,20,20)
+   }
+  }
  }
  // Recessed bell chamber with limestone piers and a square cornice.
  const cap=-face*.83
@@ -196,16 +218,7 @@ function draw(t:number){
  c.restore()
  }
  elevation(left,face,false);elevation(corner,side,true)
- const threshold=base+h*.275
- if(threshold<h){
- const step=Math.max(2,Math.ceil(h*.055/4))
- for(let j=0;j<4;j++){
- const inset=half+4+j*3
- r(m-inset,threshold+j*step,inset*2,step+1,N?'#573746':'#99613d')
- r(m-inset,threshold+j*step,inset*2,2,N?'#ab8169':'#f0c58d')
- }
- }
- if(!state.home)for(let i=0;i<=state.maxHeight;i+=25){
+ if(!state.home&&state.markers!==false)for(let i=0;i<=state.maxHeight;i+=25){
  const y=base-i*scale
  if(y<0||y>h||(y<h*.34&&y>h*.12))continue
  c.globalAlpha=.58
@@ -214,8 +227,9 @@ function draw(t:number){
  }
  const s=Math.min(h/272,w/210,2)*(1-.14*flight)
  const drift=Math.sin(t*.0023)*(state.home?7:3)
- const dx=Math.min(w-36*s,m+half+38*s+drift+Math.min(6,(alt-camera)*.38))
- const dy=base-alt*scale+Math.sin(t*.0032)*(state.home?7:3)-h*.06*(1-flight)
+ const swoop=24*(1-flight)
+ const dx=Math.min(w-36*s,m+half+36*s+swoop+drift+Math.min(6,(alt-camera)*.38))
+ const dy=base-alt*scale+Math.sin(t*.0032)*(state.home?7:3)-h*.09*(1-flight)
  if(!state.home){
  const y=base-alt*scale
  r(m+half-3,y-1,8,2,'#fff4bc')
@@ -236,6 +250,7 @@ function draw(t:number){
  bar(2.4,-2,1.35,5);bar(6.4,-2,1.35,5)
  bar(3.5,-2,1,2);bar(4.3,-1,1.5,2);bar(5.65,-2,1,2)
  bar(2,2,2.2,1);bar(6,2,2.2,1)
+ c.restore()
  c.restore()
 }
 frame=requestAnimationFrame(draw)
