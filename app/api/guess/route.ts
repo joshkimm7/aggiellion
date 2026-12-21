@@ -827,7 +827,7 @@ const engSuffixes = /\s+(engineering|technology|science|sciences|department|majo
 const foodSuffixes = /\s+(restaurant|bar|grill|cantina|ice house|ice creams|ice cream|burger bar|pizza|coffee bar|coffee|bagels|ny bagels|creperie|whiskey bar|dining|and bar|pub|street food|etc)$/
 const nameSuffixes = /\s+(jr|sr|ii|iii|iv)$/
 
-function norm(s: string, qIdx = -1): string {
+function norm(s: string, qIdx = -1, stripDescriptors = true): string {
  let v = s
   .normalize('NFKD')
   .replace(/[\u0300-\u036f]/g, '')
@@ -836,6 +836,7 @@ function norm(s: string, qIdx = -1): string {
   .replace(/['’`+.,()/-]+/g, ' ')
   .replace(/\s+/g, ' ')
   .trim()
+ if (!stripDescriptors) return v.replace(/[^a-z0-9]/g, '')
  v = v.replace(prefixes, '')
  const suf =
   qIdx === 3
@@ -899,29 +900,35 @@ export async function POST(req: Request) {
  const inputNorm = typeof a === 'string' ? norm(a, i) : ''
  if (!inputNorm) return Response.json({ q: row[0], r: -1 })
  const groups = row.slice(1) as Entry[][]
+ const rawInput = norm(a!, i, false)
  // Pass 1: exact normalized match across all tiers (prevents fuzzy match stealing an exact match in a lower/higher tier)
  let r = groups.findIndex((group) =>
   group.some((entry) => formsOf(entry).some((f) => norm(f, i) === inputNorm))
  )
- // Pass 2: Damerau-Levenshtein typo tolerance
- if (r < 0) {
-  let bestTier = -1
-  let bestDist = 3
+ if (r >= 0) return Response.json({ q: row[0], r })
+ // Only suggest a unique closest answer. Exact aliases always win.
+ let bestDist = 3
+ const closest = new Map<string, string>()
+ if (inputNorm.length >= 3) {
   for (let t = 0; t < groups.length; t++) {
    for (const entry of groups[t]) {
     for (const f of formsOf(entry)) {
-     const target = norm(f, i)
-     const maxDist = target.length <= 4 ? 0 : target.length <= 7 ? 1 : 2
-     if (maxDist === 0) continue
-     const d = editDist(inputNorm, target)
-     if (d <= maxDist && d < bestDist) {
-      bestDist = d
-      bestTier = t
+     for (const [input, target] of [[inputNorm, norm(f, i)], [rawInput, norm(f, i, false)]]) {
+      const maxDist = target.length <= 3 ? 0 : target.length <= 7 ? 1 : 2
+      if (!maxDist || Math.abs(input.length - target.length) > maxDist) continue
+      const d = editDist(input, target)
+      if (d > maxDist || d > bestDist) continue
+      if (d < bestDist) {
+       closest.clear()
+       bestDist = d
+      }
+      const name = canonical(entry)
+      closest.set(t + ':' + norm(name, i), name)
      }
     }
    }
   }
-  r = bestTier
  }
- return Response.json({ q: row[0], r })
+ const suggestion = closest.size === 1 ? closest.values().next().value : undefined
+ return Response.json({ q: row[0], r: -1, ...(suggestion ? { suggestion } : {}) })
 }

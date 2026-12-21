@@ -33,7 +33,7 @@ function TierBadge({tier,color}:{tier:number,color:string}){
 async function check(i:number,a=''){
 const response=await fetch('/api/guess',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({i,a}),signal:AbortSignal.timeout(5000)})
 if(!response.ok)throw Error()
-return response.json() as Promise<{q:string,r:number}>
+return response.json() as Promise<{q:string,r:number,suggestion?:string}>
 }
 type Panel='none'|'menu'|'settings'|'help'|'archive'
 type ArchiveEntry={date:string,score:number,runs:number[]}
@@ -46,6 +46,7 @@ export default function Game(){
 const canvas=useRef<HTMLCanvasElement>(null),world=useRef({maxHeight,home:true,height:0,night:false,markers:true}),input=useRef<HTMLInputElement>(null)
 const [mode,M]=useState('home'),[q,Q]=useState(''),[runs,R]=useState<number[]>([]),[answers,setAnswers]=useState<string[]>([]),[time,T]=useState(25),[tip,F]=useState(''),[sound,S]=useState(true),[volume,setVolume]=useState(80),[markers,setMarkers]=useState(true),[best,B]=useState(0),[archive,setArchive]=useState<ArchiveEntry[]>([]),[panel,setPanel]=useState<Panel>('none'),[fromMenu,setFromMenu]=useState(false),[confirmReset,setConfirmReset]=useState(false)
 const [answer,setAnswer]=useState('')
+const [suggestion,setSuggestion]=useState<{guess:string,answer:string}|null>(null)
 const [night,setNight]=useState(false)
 const [daily,setDaily]=useState(()=>getDailyInfo())
 const [bank,setBank]=useState<BankItem[]>([])
@@ -130,7 +131,7 @@ function closePanel(){
 }
 
 async function load(i:number,introMs=0){
- M('load');F('');const id=++version.current
+ M('load');F('');setSuggestion(null);const id=++version.current
  try{
   const [data]=await Promise.all([check(i),introMs?new Promise(res=>setTimeout(res,introMs)):Promise.resolve()])
   if(id!==version.current)return
@@ -147,7 +148,7 @@ function goHome(){
 }
 function finish(v:number,value='Time is up'){
  if(lock.current)return
- lock.current=true;version.current++;pausedLeft.current=null;tone(v);setAnswer(value);M('score');R([...runs,v]);setAnswers([...answers,value])
+ lock.current=true;version.current++;pausedLeft.current=null;setSuggestion(null);tone(v);setAnswer(value);M('score');R([...runs,v]);setAnswers([...answers,value])
  const next=h+(gain[v]||0)
  world.current.height=next
  if(runs.length===6){
@@ -207,11 +208,15 @@ useEffect(()=>{
  return ()=>clearInterval(timer)
 },[mode,panel])
 
-async function submit(){
- const value=input.current?.value.trim();if(!value||lock.current)return
+async function submit(corrected?:string){
+ const typed=input.current?.value.trim()
+ const value=corrected??(suggestion&&suggestion.guess===typed?suggestion.answer:typed)
+ if(!value||lock.current||panel!=='none')return
+ setSuggestion(null);F('')
  const id=++version.current
- try{let {r}=await check(runs.length,value);if(id!==version.current)return
- if(Date.now()>=deadline.current)finish(-1)
+ try{let {r,suggestion:proposed}=await check(runs.length,value);if(id!==version.current)return
+ if((pausedLeft.current??(deadline.current-Date.now()))<=0)finish(-1)
+ else if(proposed&&r<0){setSuggestion({guess:typed??value,answer:proposed});F('')}
  else if(r<0){playTone(240,.09,0,'triangle',.03);F('No match. Try another answer.');input.current?.select()}else finish(r,value)}
  catch{if(id===version.current)F('Connection lost. Try again.')}
 }
@@ -298,7 +303,7 @@ return <main className={night?'night':'day'}>
 <div className="dots">{Array.from({length:7},(_,i)=><i key={i} style={{background:i<runs.length?colors[runs[i]]||'#7a627a':'transparent',borderColor:i===runs.length?'white':'#ffffff44'}}/>)}</div>
 {mode==='play'?<>
 <article className="prompt"><small>Question {runs.length+1}/7</small><h2 className="question">{q}</h2><span>Rarer answers fly higher</span></article>
-<form onSubmit={e=>{e.preventDefault();submit()}}><div className="info"><b>{Math.ceil(time)}s</b><span role="status">{tip}</span><button type="button" onClick={()=>finish(-1,'Skipped')}>Skip ›</button></div><div className="line"><div style={{width:time/25*100+'%',background:time<4?'#ff647b':'#ffcc63'}}/></div><div className="entry"><input ref={input} maxLength={100} autoComplete="off" placeholder="Type your answer" aria-label="Answer"/><button>Fly ↑</button></div></form></>:mode==='score'?<div className="scoreOverlay" role="status">
+<form onSubmit={e=>{e.preventDefault();submit()}}><div className="info"><b>{Math.ceil(time)}s</b><span role="status">{tip}</span><button type="button" onClick={()=>finish(-1,'Skipped')}>Skip ›</button></div><div className="line"><div style={{width:time/25*100+'%',background:time<4?'#ff647b':'#ffcc63'}}/></div>{suggestion&&<div className="typoSuggestion" role="status"><span>Did you mean <strong>{suggestion.answer}</strong>?</span><div><button type="button" onClick={()=>submit(suggestion.answer)}>Yes, use answer</button><button type="button" onClick={()=>{setSuggestion(null);input.current?.focus();input.current?.select()}}>Edit</button></div></div>}<div className="entry"><input ref={input} onChange={()=>{version.current++;setSuggestion(null);F('')}} autoCorrect="off" spellCheck={false} maxLength={100} autoComplete="off" placeholder="Type your answer" aria-label="Answer"/><button>Fly ↑</button></div></form></>:mode==='score'?<div className="scoreOverlay" role="status">
  <div className="scoreCenter">
   <TierBadge tier={last} color={colors[last]||'#cfa4b0'}/>
   <small className="scoreRound">QUESTION {runs.length}/7</small>
