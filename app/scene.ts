@@ -131,51 +131,37 @@ function draw(t:number){
  halo.addColorStop(0,N?'#ffa62a66':'#ffc45333');halo.addColorStop(1,'#ffa62a00')
  c.fillStyle=halo;c.fillRect(center-size,y-size,size*2,size*2)
  }
- // Limestone plinth and recessed entrance
- const ground=base-deck,door=Math.min(face*.59,h*.173)
- if(base<h+door){
- const sill=ground+door*.67,ledge=ground-door*.62
- const limestone=isSide?(N?'#674456':'#ae744e'):(N?'#967064':'#dbad78')
- r(-4,ledge,width+8,h,limestone)
- for(let j=0;j<23;j++){
- const y=ledge+j*9
- r(-4,y,width+8,1,'#53252e59')
- for(let k=12+j%2*15;k<width;k+=30)r(k,y,1,9,'#64312840')
- }
- for(const y of [ledge,sill]){
- r(-6,y-4,width+12,9,ink)
- r(-6,y-5,width+12,6,isSide?shadow:limestone)
- r(-6,y-5,width+12,2,isSide?warm:cream)
- r(-4,y+4,width+8,3,'#421e253a')
- }
+ // Extend the same masonry to the lawn. Only the last few courses widen.
+ const sill=base-deck+h*.275
+ const door=Math.min(face*.48,h*.139)
+ if(sill+deck-door-14<h){
+ const lintel=sill-door
+ r(-2,sill-10,width+4,11,isSide?shadow:warm)
+ r(-3,sill-11,width+6,2,isSide?warm:cream)
+ r(-3,sill-9,width+6,1,ink)
  if(!isSide){
- const rad=door*.415,axis=ground+door*.07
- function portal(radius:number,color:string){
- c.fillStyle=color;c.beginPath();c.arc(center,axis,radius,Math.PI,2*Math.PI)
- c.lineTo(center+radius,sill);c.lineTo(center-radius,sill);c.closePath();c.fill()
+ const radius=door*.32,axis=lintel+radius
+ function arch(size:number,color:string){
+ c.fillStyle=color;c.beginPath();c.arc(center,axis,size,Math.PI,2*Math.PI)
+ c.lineTo(center+size,sill);c.lineTo(center-size,sill);c.closePath();c.fill()
  }
- portal(rad+6,shadow);portal(rad+5,cream);portal(rad+1,ink);portal(rad-2,'#371d27')
- for(let j=0;j<=12;j++){
- c.save();c.translate(center,axis);c.rotate(Math.PI*j/12);r(-rad-5,0,5,1,shadow);c.restore()
+ arch(radius+4,shadow);arch(radius+2,cream);arch(radius,ink)
+ arch(radius*.81,N?'#ffd780':'#e0a563')
+ for(let j=1;j<6;j++){
+ c.save();c.translate(center,axis);c.rotate(Math.PI*j/6);r(-radius*.84,0,radius*.84,1,ink);c.restore()
  }
- r(center-3,axis-rad-7,6,9,cream)
- portal(rad*.79,N?'#ffc368':'#e09c4f')
- for(let j=0;j<7;j++){
- c.save();c.translate(center,axis);c.rotate(Math.PI*j/6);r(-rad*.8,0,rad*.8,1,ink);c.restore()
- }
- r(center-rad,axis,rad*2,sill-axis,ink)
- for(let d of [-1,1]){
- const x=center+d*rad*.4
- r(x-rad*.37,axis+2,rad*.74,sill-axis-3,'#57162b')
- r(x-rad*.28,axis+4,rad*.56,door*.26,'#2d2430')
- r(x-rad*.22,axis+5,rad*.44,door*.23,N?'#ffd07e':'#ba8050')
- r(x,axis+4,1,door*.26,ink);r(center+d*3,axis+door*.31,1,5,cream)
- const lamp=center+d*width*.39
- r(lamp-3,axis-4,7,11,ink);r(lamp-2,axis-3,5,8,'#ffda80')
- r(lamp,axis-7,1,3,ink);r(lamp-4,axis-5,9,2,ink)
- const glow=c.createRadialGradient(lamp,axis,0,lamp,axis,14)
- glow.addColorStop(0,'#ffde8077');glow.addColorStop(1,'#ffbd5000')
- c.fillStyle=glow;c.fillRect(lamp-14,axis-14,28,28)
+ r(center-radius,axis,2*radius,sill-axis,ink)
+ for(const d of [-1,1]){
+ const x=center+d*radius*.41
+ r(x-radius*.37,axis+2,radius*.74,sill-axis-3,'#551a25')
+ r(x-radius*.24,axis+4,radius*.48,door*.25,N?'#ffd47d':'#bc7e44')
+ r(x,axis+4,1,door*.25,ink);r(center+d*3,axis+door*.34,1,4,cream)
+ const lamp=center+d*width*.33
+ r(lamp-3,axis,6,10,ink);r(lamp-2,axis+1,4,7,'#ffd368')
+ r(lamp-4,axis-1,8,2,ink)
+ const glow=c.createRadialGradient(lamp,axis+4,0,lamp,axis+4,12)
+ glow.addColorStop(0,'#ffdd7299');glow.addColorStop(1,'#ffbb4200')
+ c.fillStyle=glow;c.fillRect(lamp-12,axis-8,24,24)
  }
  }
  }
@@ -210,12 +196,13 @@ function draw(t:number){
  c.restore()
  }
  elevation(left,face,false);elevation(corner,side,true)
- const threshold=base+Math.min(face*.59,h*.173)*.67
+ const threshold=base+h*.275
  if(threshold<h){
- for(let j=0;j<Math.ceil((h-threshold)/5);j++){
- const inset=half+7+j*2
- r(m-inset,threshold+j*5,inset*2,6,N?'#5d4150':'#98684a')
- r(m-inset,threshold+j*5,inset*2,2,N?'#ad826b':'#eed1a1')
+ const step=Math.max(2,Math.ceil(h*.055/4))
+ for(let j=0;j<4;j++){
+ const inset=half+4+j*3
+ r(m-inset,threshold+j*step,inset*2,step+1,N?'#573746':'#99613d')
+ r(m-inset,threshold+j*step,inset*2,2,N?'#ab8169':'#f0c58d')
  }
  }
  if(!state.home)for(let i=0;i<=state.maxHeight;i+=25){
