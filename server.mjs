@@ -11,8 +11,8 @@ createServer(async(req,res)=>{
  res.writeHead(data.status,{'Content-Type':'application/json'}).end(await data.text())
  return
  }
- if(path!=='/'&&!/^\/assets\/[\w-]+\.(js|css)$/.test(path)){res.writeHead(404).end();return}
+ if(path!=='/'&&!/^\/assets\/[\w-]+\.(js|css|webp)$/.test(path)){res.writeHead(404).end();return}
  const file=await readFile('dist'+(path==='/'?'/index.html':path))
- res.writeHead(200,{'Content-Type':path==='/'?'text/html; charset=utf-8':path.endsWith('js')?'text/javascript':'text/css'}).end(file)
+ res.writeHead(200,{'Content-Type':path==='/'?'text/html; charset=utf-8':path.endsWith('webp')?'image/webp':path.endsWith('js')?'text/javascript':'text/css'}).end(file)
  }catch{res.writeHead(400).end()}
 }).listen(Number(process.env.PORT||3000))
