@@ -160,3 +160,67 @@ test('course codes and titles resolve independently',async()=>{
   assert.ok((await guess(13,words.join(' - '))).r>=0,a)
  }
 })
+
+import { DatabaseSync } from 'node:sqlite'
+import {trackEvent, trackGuess, rows} from './app/admin/analytics.ts'
+import {admin} from './app/admin/dashboard.ts'
+import worker from './worker.ts'
+function sqliteAdapter(){
+ const db=new DatabaseSync(':memory:')
+ const adapter={
+  prepare(sql){
+   let args=[]
+   return {bind(...a){args=a;return this},async run(){return db.prepare(sql).run(...args)},async all(){return {results:db.prepare(sql).all(...args)}}}
+  },
+  async batch(statements){for(const statement of statements)await statement.run()}
+ }
+ return adapter
+}
+const testOrigin='https://aggiellion.com'
+const request=(path,body,headers={})=>new Request(testOrigin+path,body===undefined?{headers}:{method:'POST',body:JSON.stringify(body),headers:{'Content-Type':'application/json',Origin:testOrigin,...headers}})
+test('D1 analytics deduplicates play events and classifies actual guess results',async()=>{
+ const db=sqliteAdapter(),visitor=crypto.randomUUID(),run=crypto.randomUUID()
+ const send=(event,score)=>trackEvent(request('/api/analytics',{event,id:crypto.randomUUID(),visitor,run,game:1,score}),db)
+ assert.equal((await send('visit')).status,204)
+ await send('visit');await send('start');await send('start');await send('complete',400);await send('complete',400)
+ const jobs=[]
+ for(const a of ['MSC','kallerzzz','zachary','']){
+  let res=await worker.fetch(request('/api/guess',{i:0,a,visitor,run,game:1,eventId:crypto.randomUUID()}),{ANALYTICS_DB:db,ASSETS:{fetch(){throw Error('unexpected assets')}}},{waitUntil(p){jobs.push(p)}})
+  assert.equal(res.status,200)
+ }
+ await Promise.all(jobs)
+ const counts=await rows(db,'SELECT event,COUNT(*) n FROM activity GROUP BY event')
+ assert.deepEqual(counts.map(r=>[r.event,r.n]),[['complete',1],['guess',3],['start',1],['visit',2]])
+ assert.deepEqual((await rows(db,"SELECT outcome FROM activity WHERE event='guess' ORDER BY outcome")).map(r=>r.outcome),['accepted','suggested','unmatched'])
+ const testBad=await trackEvent(request('/api/analytics',{event:'complete',visitor,run,id:crypto.randomUUID(),game:1,score:701}),db)
+ assert.equal(testBad.status,400)
+ assert.equal((await trackEvent(request('/api/analytics',{event:'visit',visitor,id:crypto.randomUUID()},{Origin:'https://unrelated.example'}),db)).status,403)
+})
+test('private dashboard rejects unauthenticated users, escapes guesses, and supports filters',async()=>{
+ const db=sqliteAdapter(),secret='local-test-secret-123456789',env={ANALYTICS_DB:db,AGGIELLION_ADMIN_PASSWORD:secret},visitor=crypto.randomUUID(),run=crypto.randomUUID()
+ const before=await admin(request('/admin'),env)
+ assert.match(await before.text(),/Sign in/)
+ const missing=await admin(request('/admin'),{ANALYTICS_DB:db})
+ assert.equal(missing.status,503)
+ const loginRequest=p=>new Request(testOrigin+'/admin/login',{method:'POST',body:new URLSearchParams({password:p}),headers:{Origin:testOrigin}})
+ assert.equal((await admin(loginRequest('wrong'),env)).status,401)
+ const signed=await admin(loginRequest(secret),env)
+ assert.equal(signed.status,303)
+ const setCookie=signed.headers.get('Set-Cookie')
+ assert.match(setCookie,/HttpOnly; Secure; SameSite=Strict/)
+ const cookie=setCookie.split(';')[0]
+ const a='<script>alert(1)</script>'
+ await trackGuess(db,request('/api/guess',{i:0,a,visitor,run,game:1,eventId:crypto.randomUUID()}),Response.json({q:'Name a campus building',r:-1}))
+ const data=await admin(request('/admin?range=30&game=1&outcome=unmatched',undefined,{Cookie:cookie}),env)
+ assert.equal(data.status,200)
+ const body=await data.text()
+ assert.match(body,/Flight analytics/)
+ assert.match(body,/&lt;script&gt;alert\(1\)&lt;\/script&gt;/)
+ assert.doesNotMatch(body,/<script>alert/)
+ assert.match(body,/Question performance/)
+ assert.equal(data.headers.get('Cache-Control'),'no-store')
+ const filtered=await admin(request('/admin?outcome=accepted',undefined,{Cookie:cookie}),env)
+ assert.doesNotMatch(await filtered.text(),/alert\(1\)/)
+ const invalid=await admin(request('/admin',undefined,{Cookie:cookie+'a'}),env)
+ assert.match(await invalid.text(),/Sign in/)
+})

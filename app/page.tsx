@@ -2,6 +2,7 @@
 import {useEffect,useRef,useState} from 'react'
 import {getDailyInfo,pastGames,questionsFor} from './daily'
 import {scene} from './scene'
+import {track,guessTelemetry} from './telemetry'
 const tiers=['Fish','Sophomore','Junior','Senior','Reveille'],gain=[10,30,60,85,100],colors=['#fff','#7cf2af','#78caff','#df93ff','#ffc955']
 const tierTaglines=[
  'AAAA.......',
@@ -21,8 +22,8 @@ function TierBadge({tier,color}:{tier:number,color:string}){
   {tier<0&&<><rect x="3" y="3" width="2" height="2"/><rect x="11" y="3" width="2" height="2"/><rect x="5" y="5" width="2" height="2"/><rect x="9" y="5" width="2" height="2"/><rect x="7" y="7" width="2" height="2"/><rect x="5" y="9" width="2" height="2"/><rect x="9" y="9" width="2" height="2"/><rect x="3" y="11" width="2" height="2"/><rect x="11" y="11" width="2" height="2"/></>}
  </svg>
 }
-async function check(i:number,a=''){
-const response=await fetch('/api/guess',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({i,a}),signal:AbortSignal.timeout(5000)})
+async function check(i:number,a='',game?:number,run?:string){
+const response=await fetch('/api/guess',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({i,a,...(a?guessTelemetry(game,run):{})}),signal:AbortSignal.timeout(5000)})
 if(!response.ok)throw Error()
 return response.json() as Promise<{q:string,r:number,suggestion?:string}>
 }
@@ -40,6 +41,7 @@ const [suggestion,setSuggestion]=useState<{guess:string,answer:string}|null>(nul
 const [night,setNight]=useState(false)
 const [daily,setDaily]=useState(()=>getDailyInfo())
 const gameDay=useRef(daily.dayNum)
+const runId=useRef('')
 const [pendingDay,setPendingDay]=useState<number|null>(null)
 const [bank,setBank]=useState<BankItem[]>([])
 const [openRound,setOpenRound]=useState<number|null>(null)
@@ -49,6 +51,7 @@ const lock=useRef(false),deadline=useRef(0),pausedLeft=useRef<number|null>(null)
 const h=runs.reduce((s,v)=>s+(gain[v]||0),0),last=runs[runs.length-1]
 
 useEffect(()=>{
+ track('visit')
  const savedNight=localStorage.getItem('theme')==='night'
  const savedSound=localStorage.getItem('aggieSound')!=='false'
  const rawVol=localStorage.getItem('aggieVolume')
@@ -129,6 +132,8 @@ async function load(i:number,introMs=0){
 }
 function start(day=mode==='home'?getDailyInfo().dayNum:gameDay.current){
  gameDay.current=day
+ runId.current=crypto.randomUUID()
+ track('start',day,runId.current)
  setPendingDay(null);pausedLeft.current=null;lock.current=true;setBankSearch('');setBankFilter(-1)
  ensureAudio();clickTone();setPanel('none');setFromMenu(false)
  world.current.home=false;world.current.height=0;R([]);setAnswers([]);setOpenRound(null);load(0,650)
@@ -143,6 +148,7 @@ function finish(v:number,value='Time is up'){
  const next=h+(gain[v]||0)
  world.current.height=next
  if(runs.length===6){
+  track('complete',gameDay.current,runId.current,next)
   if(next>best){B(next);localStorage.setItem('aggieBest700',String(next))}
  }
 }
@@ -201,7 +207,7 @@ async function submit(){
  if(!value||lock.current||panel!=='none')return
  setSuggestion(null);F('')
  const id=++version.current
- try{let {r,suggestion:proposed}=await check(questionsFor(gameDay.current)[runs.length],value);if(id!==version.current)return
+ try{let {r,suggestion:proposed}=await check(questionsFor(gameDay.current)[runs.length],value,gameDay.current,runId.current);if(id!==version.current)return
  if((pausedLeft.current??(deadline.current-Date.now()))<=0)finish(-1)
  else if(proposed&&r<0){setSuggestion({guess:typed??value,answer:proposed});F('');input.current?.focus()}
  else if(r<0){playTone(240,.09,0,'triangle',.03);F('No match. Try another answer.');input.current?.select()}else finish(r,value)}
@@ -490,3 +496,4 @@ return <main className={night?'night':'day'}>
 </aside>}
 </main>
 }
+
