@@ -7,7 +7,9 @@ export default defineConfig({
   compatibilityDate: "2026-12-21",
   env: {
    ANALYTICS_DB: bindings.d1({id:"9ced8d96-638d-4330-b4ba-631e58175252"}),
-   AGGIELLION_ADMIN_PASSWORD: bindings.secret()
+   AGGIELLION_GOOGLE_CLIENT_ID: bindings.secret(),
+   AGGIELLION_GOOGLE_CLIENT_SECRET: bindings.secret(),
+   AGGIELLION_ADMIN_EMAIL: bindings.secret()
   }
  },
 });

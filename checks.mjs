@@ -196,18 +196,52 @@ test('D1 analytics deduplicates play events and classifies actual guess results'
  assert.equal(testBad.status,400)
  assert.equal((await trackEvent(request('/api/analytics',{event:'visit',visitor,id:crypto.randomUUID()},{Origin:'https://unrelated.example'}),db)).status,403)
 })
+const googleEnv=()=>({AGGIELLION_GOOGLE_CLIENT_ID:'test.apps.googleusercontent.com',AGGIELLION_GOOGLE_CLIENT_SECRET:'test-google-secret-not-real',AGGIELLION_ADMIN_EMAIL:'owner@example.com'})
+async function googleLogin(env,identity={email:'owner@example.com',email_verified:true,sub:'12345'},badState=false){
+ const begin=await admin(request('/admin/google'),env)
+ assert.equal(begin.status,303)
+ const dest=new URL(begin.headers.get('Location'))
+ assert.equal(dest.hostname,'accounts.google.com')
+ assert.equal(dest.searchParams.get('code_challenge_method'),'S256')
+ const clientCookie=begin.headers.get('Set-Cookie').split(';')[0]
+ const state=badState?'fake':dest.searchParams.get('state')
+ const original=globalThis.fetch
+ let calls=0
+ globalThis.fetch=async(url,options)=>{
+  calls++
+  if(url==='https://oauth2.googleapis.com/token'){
+   assert.equal(options.body.get('redirect_uri'),testOrigin+'/admin/google/callback')
+   assert.ok(options.body.get('code_verifier'))
+   return Response.json({access_token:'test-only',token_type:'Bearer'})
+  }
+  assert.equal(url,'https://openidconnect.googleapis.com/v1/userinfo')
+  assert.equal(options.headers.Authorization,'Bearer test-only')
+  return Response.json(identity)
+ }
+ try{
+  const response=await admin(request('/admin/google/callback?code=mock&state='+state,undefined,{Cookie:clientCookie}),env)
+  if(badState)assert.equal(calls,0)
+  return response
+ }finally{globalThis.fetch=original}
+}
+test('Google sign-in rejects another account, unverified email, spoofed state, and the old password route',async()=>{
+ const env={...googleEnv(),ANALYTICS_DB:sqliteAdapter()}
+ assert.equal((await googleLogin(env,{email:'other@example.com',email_verified:true,sub:'123'})).status,403)
+ assert.equal((await googleLogin(env,{email:'owner@example.com',email_verified:false,sub:'123'})).status,403)
+ assert.equal((await googleLogin(env,undefined,true)).status,403)
+ assert.equal((await admin(request('/admin/login',{password:'anything'}),env)).status,403)
+ assert.equal((await admin(new Request('https://preview.example.com/admin'),env)).status,403)
+})
 test('private dashboard rejects unauthenticated users, escapes guesses, and supports filters',async()=>{
- const db=sqliteAdapter(),secret='local-test-secret-123456789',env={ANALYTICS_DB:db,AGGIELLION_ADMIN_PASSWORD:secret},visitor=crypto.randomUUID(),run=crypto.randomUUID()
+ const db=sqliteAdapter(),env={ANALYTICS_DB:db,...googleEnv()},visitor=crypto.randomUUID(),run=crypto.randomUUID()
  const before=await admin(request('/admin'),env)
  assert.match(await before.text(),/Sign in/)
  const missing=await admin(request('/admin'),{ANALYTICS_DB:db})
  assert.equal(missing.status,503)
- const loginRequest=p=>new Request(testOrigin+'/admin/login',{method:'POST',body:new URLSearchParams({password:p}),headers:{Origin:testOrigin}})
- assert.equal((await admin(loginRequest('wrong'),env)).status,401)
- const signed=await admin(loginRequest(secret),env)
+ const signed=await googleLogin(env)
  assert.equal(signed.status,303)
- const setCookie=signed.headers.get('Set-Cookie')
- assert.match(setCookie,/HttpOnly; Secure; SameSite=Strict/)
+ const setCookie=signed.headers.getSetCookie()[0]
+ assert.match(setCookie,/HttpOnly; Secure; SameSite=Lax/)
  const cookie=setCookie.split(';')[0]
  const a='<script>alert(1)</script>'
  await trackGuess(db,request('/api/guess',{i:0,a,visitor,run,game:1,eventId:crypto.randomUUID()}),Response.json({q:'Name a campus building',r:-1}))
@@ -226,8 +260,8 @@ test('private dashboard rejects unauthenticated users, escapes guesses, and supp
 })
 
 test('December 21 game and all seven questions appear with no recorded activity',async()=>{
- const db=sqliteAdapter(),secret='local-test-secret-123456789',env={ANALYTICS_DB:db,AGGIELLION_ADMIN_PASSWORD:secret}
- const session=await admin(new Request(testOrigin+'/admin/login',{method:'POST',body:new URLSearchParams({password:secret}),headers:{Origin:testOrigin}}),env)
+ const db=sqliteAdapter(),env={ANALYTICS_DB:db,...googleEnv()}
+ const session=await googleLogin(env)
  const cookie=session.headers.get('Set-Cookie').split(';')[0]
  const get=async path=>(await admin(request(path,undefined,{Cookie:cookie}),env)).text()
  const empty=await get('/admin?range=all&game=1')

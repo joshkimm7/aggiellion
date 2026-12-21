@@ -11,7 +11,9 @@ export interface Database {
 }
 export interface AnalyticsEnv {
  ANALYTICS_DB?:Database
- AGGIELLION_ADMIN_PASSWORD?:string
+ AGGIELLION_GOOGLE_CLIENT_ID?:string
+ AGGIELLION_GOOGLE_CLIENT_SECRET?:string
+ AGGIELLION_ADMIN_EMAIL?:string
 }
 const dateFormatter=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'})
 export function today(now=new Date()){return dateFormatter.format(now)}
