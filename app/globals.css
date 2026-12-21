@@ -116,3 +116,24 @@ nav{flex-wrap:wrap;justify-content:flex-end}
 .nextGameBox{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#1208169e;border:1px solid #ffffff30;padding:10px 14px;font-family:AggieArcade,system-ui}
 .nextGameBox span{font-size:11px;letter-spacing:1.2px;color:#e5d2dc}
 .nextGameBox b{font-size:16px;letter-spacing:1.5px;color:#ffda84}
+
+.catchList{background:#1208169e;border:1px solid #ffffff30;padding:12px 14px;display:grid;gap:6px}
+.catchRow{border-top:1px solid #ffffff1a}
+.catchRow:first-of-type{border-top:0}
+.catchHead{width:100%;display:grid;grid-template-columns:18px 10px 1fr auto 16px;align-items:center;gap:10px;padding:10px 2px;background:transparent;border:0;box-shadow:none;text-align:left;font-family:AggieArcade,system-ui}
+.catchHead:hover{transform:none;filter:brightness(1.15)}
+.catchNum{font-size:12px;color:#b8a4ae}
+.catchMeta{min-width:0;display:grid;gap:3px}
+.catchMeta small{font-size:10px;letter-spacing:.8px;color:#b8a4ae;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.catchMeta b{font-size:15px;color:#fff8ed;font-weight:400;overflow-wrap:anywhere}
+.catchMeta b.missed{color:#a8949e}
+.catchPts{font-size:14px}
+.catchToggle{font-size:14px;color:#cbbac4;text-align:center}
+.catchBank{padding:8px 0 12px;display:grid;gap:8px}
+.bankFilters{display:flex;flex-wrap:wrap;gap:6px}
+.bankFilters button{padding:6px 10px;font-family:AggieArcade,system-ui;font-size:11px;background:#1b0d20cc;border:1px solid #ffffff2e;border-radius:4px;color:#e5d2dc}
+.bankFilters button.active{border-color:#fff8ed;background:#ffffff1f}
+.bankSearch{width:100%;padding:9px 12px;background:#0d0611cc;border:1px solid #ffffff2e;border-radius:4px;font-family:AggieArcade,system-ui;font-size:12px;color:#fff8ed;text-align:left}
+.bankItems{max-height:220px;overflow-y:auto;display:grid;gap:2px;padding-right:4px}
+.bankItem{display:grid;grid-template-columns:10px 1fr auto;align-items:center;gap:10px;padding:6px 4px;border-bottom:1px solid #ffffff10;font-family:AggieArcade,system-ui;font-size:12px;text-align:left;color:#f3e6ec}
+.bankEmpty{padding:12px;font-family:AggieArcade,system-ui;font-size:12px;color:#b8a4ae}

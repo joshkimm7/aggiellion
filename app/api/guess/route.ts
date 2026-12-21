@@ -7,6 +7,9 @@ const bank=[
 ['Name a team in the SEC','aggies|texas am|tamu|am|texas|ut|longhorns','alabama|bama|crimson tide|lsu|louisiana state|tigers|georgia|uga|bulldogs','florida|gators|uf|auburn|oklahoma|ou|sooners|tennessee|vols|volunteers','arkansas|razorbacks|ole miss|mississippi|rebels|kentucky|wildcats|uk','south carolina|gamecocks|mississippi state|msu|vanderbilt|vandy|commodores|missouri|mizzou'],
 ['Name a place to study on campus','evans|evans library|sterling c evans library|msc|memorial student center','zach|zachry|zachry engineering education complex|commons|dorm|my dorm|starbucks','west campus library|wcl|business library|blcc|wehner|academic|blocker|quad|aggie park|library|rudder','annex|library annex|evans annex|the gardens|gardens|flag room|msc flag room|langford|dgsc|hullabaloo|etb|ilcb|student computing center|scc','cushing|cushing library|medical sciences library|msl|architecture library|policy sciences and economics library|psel|all faiths chapel|horticulture gardens|learning commons|creative commons|century tree|fish pond|oal']
 ]
+export async function GET(){
+ return Response.json({bank:bank.map(row=>({q:row[0],tiers:row.slice(1).map(g=>g.split('|'))}))})
+}
 export async function POST(req:Request){
  const {i,a}=await req.json() as {i:number,a?:string}
  const row=bank[i]

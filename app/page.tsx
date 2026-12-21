@@ -37,12 +37,21 @@ return response.json() as Promise<{q:string,r:number}>
 }
 type Panel='none'|'menu'|'settings'|'help'|'archive'
 type ArchiveEntry={date:string,score:number,runs:number[]}
+type BankItem={q:string,tiers:string[][]}
+const acronyms=new Set(['msc','sec','lsu','uga','uf','ou','uk','msu','etb','ilsb','wcl','blcc','scc','psel','oal','cs','cpsc','ee','elen','ce','cpen','meen','cven','chen','bmen','isen','pete','nuen','ocen','msen','even','aren','ited','baen','eset','mmet','id','tamu','ut','dgsc','ilcb','oal'])
+function formatAnswer(raw:string){
+ return raw.split(' ').map(w=>acronyms.has(w)?w.toUpperCase():w==='am'?'A&M':w==='t'?'T':w.charAt(0).toUpperCase()+w.slice(1)).join(' ')
+}
 export default function Game(){
 const canvas=useRef<HTMLCanvasElement>(null),world=useRef({maxHeight,home:true,height:0,night:false,markers:true}),input=useRef<HTMLInputElement>(null)
 const [mode,M]=useState('home'),[q,Q]=useState(''),[runs,R]=useState<number[]>([]),[answers,setAnswers]=useState<string[]>([]),[time,T]=useState(25),[tip,F]=useState(''),[sound,S]=useState(true),[volume,setVolume]=useState(80),[markers,setMarkers]=useState(true),[best,B]=useState(0),[archive,setArchive]=useState<ArchiveEntry[]>([]),[panel,setPanel]=useState<Panel>('none'),[fromMenu,setFromMenu]=useState(false),[confirmReset,setConfirmReset]=useState(false)
 const [answer,setAnswer]=useState('')
 const [night,setNight]=useState(false)
 const [daily,setDaily]=useState(()=>getDailyInfo())
+const [bank,setBank]=useState<BankItem[]>([])
+const [openRound,setOpenRound]=useState<number|null>(null)
+const [bankFilter,setBankFilter]=useState(-1)
+const [bankSearch,setBankSearch]=useState('')
 const lock=useRef(false),deadline=useRef(0),pausedLeft=useRef<number|null>(null),audio=useRef<AudioContext|null>(null),version=useRef(0)
 const h=runs.reduce((s,v)=>s+(gain[v]||0),0),last=runs[runs.length-1]
 
@@ -130,7 +139,7 @@ async function load(i:number,introMs=0){
 }
 function start(){
  ensureAudio();clickTone();setPanel('none');setFromMenu(false)
- world.current.home=false;world.current.height=0;R([]);setAnswers([]);load(0,650)
+ world.current.home=false;world.current.height=0;R([]);setAnswers([]);setOpenRound(null);load(0,650)
 }
 function goHome(){
  clickTone();version.current++;lock.current=true;pausedLeft.current=null
@@ -177,6 +186,11 @@ useEffect(()=>{
  const id=setInterval(()=>setDaily(getDailyInfo()),1000)
  return ()=>clearInterval(id)
 },[mode])
+
+useEffect(()=>{
+ if(mode!=='end'||bank.length>0)return
+ fetch('/api/guess').then(r=>r.ok?r.json():null).then(d=>{if(d?.bank)setBank(d.bank)}).catch(()=>{})
+},[mode,bank.length])
 
 useEffect(()=>{
  if(mode!=='play')return
@@ -360,6 +374,43 @@ return <main className={night?'night':'day'}>
       <span className="rarityPts">+{gain[i]} pts</span>
       <span className="rarityCount">{count} × {gain[i]}</span>
       <b className="rarityTotal">{count*gain[i]} pts</b>
+     </div>
+    })}
+   </div>
+   <div className="catchList">
+    <div className="sectionLabel"><span>YOUR FLIGHT</span><span>TAP A ROUND FOR EVERY ANSWER</span></div>
+    {runs.map((r,i)=>{
+     const item=bank[i]
+     const isOpen=openRound===i
+     const col=r<0?'#7a627a':colors[r]
+     const pts=gain[r]||0
+     const allAnswers=item?item.tiers.flatMap((list,tIdx)=>list.map(ans=>({ans,tIdx}))):[]
+     const filtered=allAnswers.filter(x=>(bankFilter<0||x.tIdx===bankFilter)&&(!bankSearch.trim()||x.ans.toLowerCase().includes(bankSearch.trim().toLowerCase()))).sort((a,b)=>b.tIdx-a.tIdx||a.ans.localeCompare(b.ans))
+     return <div className="catchRow" key={i}>
+      <button type="button" className="catchHead" onClick={()=>{clickTone();setOpenRound(isOpen?null:i);setBankFilter(-1);setBankSearch('')}} aria-expanded={isOpen}>
+       <span className="catchNum">{i+1}</span>
+       <span className="rankDot" style={{background:col,boxShadow:`0 0 8px ${col}`}}/>
+       <div className="catchMeta">
+        <small>{item?.q||`Question ${i+1}`}</small>
+        <b className={r<0?'missed':''}>{answers[i]||'—'}</b>
+       </div>
+       <span className="catchPts" style={{color:col}}>{pts}</span>
+       <span className="catchToggle">{isOpen?'−':'+'}</span>
+      </button>
+      {isOpen&&item&&<div className="catchBank">
+       <div className="bankFilters">
+        <button type="button" className={bankFilter===-1?'active':''} onClick={()=>setBankFilter(-1)}>All {allAnswers.length}</button>
+        {[4,3,2,1,0].map(tIdx=><button type="button" key={tIdx} className={bankFilter===tIdx?'active':''} style={{color:colors[tIdx]}} onClick={()=>setBankFilter(tIdx)}>{tiers[tIdx]} {item.tiers[tIdx].length}</button>)}
+       </div>
+       <input className="bankSearch" type="search" placeholder="Search all answers..." value={bankSearch} onChange={e=>setBankSearch(e.target.value)} aria-label="Search all answers"/>
+       <div className="bankItems">
+        {filtered.length===0?<div className="bankEmpty">No matching answers</div>:filtered.map((x,k)=><div className="bankItem" key={k}>
+         <span className="rankDot" style={{background:colors[x.tIdx]}}/>
+         <span>{formatAnswer(x.ans)}</span>
+         <b style={{color:colors[x.tIdx]}}>+{gain[x.tIdx]}</b>
+        </div>)}
+       </div>
+      </div>}
      </div>
     })}
    </div>
