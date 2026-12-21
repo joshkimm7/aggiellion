@@ -3,76 +3,857 @@ type Entry = string | [string, ...string[]]
 const bank: Array<[string, Entry[], Entry[], Entry[], Entry[], [Entry]]> = [
  [
   'Name a building on campus',
-  [['MSC', 'Memorial Student Center'], 'Kyle Field', 'Academic Building', 'Rudder Tower', 'Reed Arena'],
-  [['Zachry Engineering Complex', 'zach', 'zachry', 'zeec', 'zachry engineering'], ['Student Recreation Center', 'rec', 'rec center'], 'Wehner Building', 'Bright Football Complex', 'The Commons', 'Hullabaloo Hall', ['Sbisa Dining Hall', 'sbisa']],
-  [['Evans Library', 'evans', 'sterling c evans'], 'Harrington Tower', ['Chemistry Building', 'chem'], ['Mays Business School', 'mays'], ['Blue Bell Park', 'olsen', 'olsen field'], 'Koldus Building', 'The Pavilion', 'Bizzell Hall', 'Coke Building'],
-  ['Blocker Building', 'Kleberg Center', 'Langford Architecture Center', 'Heldenfels Hall', ['Emerging Technologies Building', 'etb'], ['Interdisciplinary Life Sciences Building', 'ilsb'], 'All Faiths Chapel', ['Oceanography & Meteorology Building', 'oceanography', 'om', 'eller'], 'Mosher Hall', 'Dunn Hall', 'Aston Hall', 'Krueger Hall', 'Walton Hall', 'Hart Hall', 'Moses Hall', 'Beutel Health Center', 'Heep Center', ['Agriculture & Life Sciences Building', 'agls'], 'Fermier Hall', 'Bolton Hall', 'Cushing Memorial Library', 'Animal Industries Building', 'Doherty Building', 'Richardson Petroleum Engineering', 'Jack K. Williams Administration', 'Mitchell Physics Building', 'Albritton Bell Tower', 'Aggie Park Pavilion'],
-  [['Scoates Hall', 'scoates']]
+  // Fish (+10) — iconic landmarks everyone knows
+  [
+   ['MSC', 'Memorial Student Center', 'Student Center'],
+   'Kyle Field',
+   ['Academic Building', 'ACAD', 'Academic Plaza'],
+   ['Rudder Tower', 'Rudder', 'Rudder Auditorium', 'RDER'],
+   ['Reed Arena', 'Reed', 'REED']
+  ],
+  // Sophomore (+30) — major everyday student hubs
+  [
+   ['Zachry Engineering Education Complex', 'Zach', 'Zachry', 'ZEEC', 'ZACH', 'Zachry Engineering'],
+   ['Student Recreation Center', 'Rec Center', 'Rec', 'Aggie Rec', 'REC'],
+   ['Wehner Building', 'Wehner', 'Mays Business School', 'Mays', 'WCBA'],
+   ['The Commons', 'Commons', 'COMM'],
+   ['Hullabaloo Hall', 'Hullabaloo', 'HULL'],
+   ['Sbisa Dining Hall', 'Sbisa', 'SBIS'],
+   ['Bright Football Complex', 'Bright', 'BFCM', 'Bright Building'],
+   ['Heldenfels Hall', 'Heldenfels', 'HELD'],
+   ['Chemistry Building', 'Chem', 'CHEM'],
+   ['Koldus Building', 'Koldus', 'KOLD'],
+   ['Albritton Bell Tower', 'Albritton', 'Bell Tower', 'ALBT'],
+   ['Blue Bell Park', 'Olsen Field', 'Olsen', 'Blue Bell']
+  ],
+  // Junior (+60) — well-known academic & campus buildings
+  [
+   ['Evans Library', 'Evans', 'Sterling C Evans', 'Sterling C Evans Library', 'EVAN'],
+   ['Harrington Tower', 'Harrington', 'Harrington Education Center', 'HRRN'],
+   ['Mitchell Physics Building', 'Mitchell Physics', 'MPHY', 'George P Mitchell Physics Building'],
+   ['Peterson Building', 'LF Peterson', 'PETR'],
+   ['Emerging Technologies Building', 'ETB'],
+   ['Interdisciplinary Life Sciences Building', 'ILSB'],
+   ['Innovative Learning Classroom Building', 'ILCB'],
+   ['Liberal Arts and Arts & Humanities Building', 'LAAH', 'Liberal Arts and Humanities'],
+   ['Langford Architecture Center', 'Langford', 'LANG'],
+   ['Wisenbaker Engineering Building', 'Wisenbaker', 'WERC', 'Royce E Wisenbaker'],
+   ['West Campus Library', 'WCL'],
+   ['Cushing Memorial Library', 'Cushing', 'CUSH'],
+   ['Medical Sciences Library', 'MSL'],
+   ['Evans Annex', 'Annex', 'Library Annex'],
+   ['All Faiths Chapel', 'CHPL'],
+   ['Oceanography & Meteorology Building', 'Oceanography', 'O&M', 'OM', 'Eller', 'David G Eller'],
+   ['Beutel Health Center', 'Beutel', 'BEUT', 'Student Health Center'],
+   ['General Services Complex', 'GSC', 'Aggie One Stop'],
+   ['The Pavilion', 'Pavilion', 'PAV'],
+   ['George Bush Presidential Library', 'Bush Library', 'Bush', 'BUSH'],
+   ['Allen Building', 'Bush School'],
+   ['Heep Center', 'Heep', 'Jack K Heep', 'HEEP'],
+   ['Kleberg Center', 'Kleberg', 'KLCT'],
+   ['Agriculture & Life Sciences Building', 'AGLS'],
+   ['Halbouty Geosciences Building', 'Halbouty', 'HALB'],
+   ['Francis Hall', 'Francis', 'FRAN'],
+   ['Bizzell Hall', 'Bizzell', 'BIZL'],
+   ['YMCA Building', 'YMCA', 'The Y'],
+   ['Nagle Hall', 'Nagle', 'NAGL'],
+   ['Coke Building', 'Coke', 'COKE'],
+   ['Duncan Dining Hall', 'Duncan', 'Duncan Dining'],
+   ['Thompson Hall', 'Thompson', 'THOM'],
+   ['Cain Building', 'James J Cain', 'JCAIN'],
+   ['Polo Road Garage', 'Polo Garage', 'Polo'],
+   ['Jack K. Williams Administration Building', 'Admin Building', 'Administration Building'],
+   ['Richardson Petroleum Engineering Building', 'Richardson', 'RICH'],
+   ['Doherty Building', 'Doherty', 'DOHE'],
+   ['Bolton Hall', 'Bolton', 'BOLT'],
+   ['Fermier Hall', 'Fermier', 'FERM'],
+   ['Animal Industries Building', 'Animal Industries', 'ANIN'],
+   ['Student Computing Center', 'SCC'],
+   ['Ellis Field'],
+   ['Mitchell Tennis Center', 'Tennis Center'],
+   ['Penberthy Rec Sports Complex', 'Penberthy'],
+   ['Texas A&M Hotel and Conference Center', 'TAMU Hotel', 'Doug Pitcock Hotel'],
+   ['Mosher Hall', 'Mosher'],
+   ['Dunn Hall', 'Dunn'],
+   ['Aston Hall', 'Aston'],
+   ['Krueger Hall', 'Krueger'],
+   ['Walton Hall', 'Walton'],
+   ['Hart Hall', 'Hart'],
+   ['Moses Hall', 'Moses']
+  ],
+  // Senior (+85) — specific departments, halls, labs, and lesser-known campus buildings
+  [
+   ['Blocker Building', 'Blocker', 'BLOC'],
+   ['Biological Sciences Building East', 'BSBE'],
+   ['Biological Sciences Building West', 'BSBW'],
+   ['Engineering Activities Building A', 'EABA'],
+   ['Engineering Activities Building B', 'EABB'],
+   ['Engineering Activities Building C', 'EABC'],
+   ['Civil Engineering Laboratory Building', 'CVLB'],
+   ['Cyclotron Institute', 'Cyclotron', 'CYCL'],
+   ['Horticulture and Forest Science Building', 'HFSB', 'Horticulture'],
+   ['Borlaug Center', 'Norman Borlaug', 'BORL'],
+   ['Wildlife and Fisheries Sciences Building', 'WFES'],
+   ['Reynolds Medical Sciences Building', 'Reynolds'],
+   ['Veterinary Medical Sciences Building', 'VMS', 'Vet School'],
+   ['Veterinary Teaching Hospital', 'Small Animal Hospital', 'Large Animal Hospital'],
+   ['School of Public Health', 'SPH'],
+   ['Irma Lerma Rangel College of Pharmacy', 'Pharmacy Building'],
+   ['John E. Hursey Hall', 'Hursey'],
+   ['G. Rollie White Coliseum', 'G Rollie White'],
+   ['Kyle Field Press Box'],
+   ['Rellis Academic Complex', 'RELLIS'],
+   ['Trigon', 'The Trigon', 'Sanders Corps of Cadets Center'],
+   ['Kyle Field Zone'],
+   ['AgriLife Center', 'AgriLife'],
+   ['Annenberg Presidential Conference Center', 'Annenberg'],
+   ['Clayton W. Williams Jr. Alumni Center', 'Williams Alumni Center', 'Alumni Center'],
+   ['Aggie Park Pavilion'],
+   ['Koldus Garage', 'Central Campus Garage'],
+   ['West Campus Garage', 'WCG'],
+   ['Northside Garage', 'NSG'],
+   ['Southside Garage', 'SSG'],
+   ['Cain Garage'],
+   ['University Center Garage', 'UCG'],
+   ['Jack E. Brown Chemical Engineering Building', 'Brown Chemical', 'JEB'],
+   ['R.C. Slocum Nutrition Center', 'Slocum Nutrition'],
+   ['Gilliam Indoor Track Stadium', 'Gilliam Track'],
+   ['E.B. Cushing Stadium', 'Cushing Stadium'],
+   ['Davis Player Development Center'],
+   ['Coolidge Football Center'],
+   ['Aggie Softball Complex', 'Davis Diamond'],
+   ['Rec Pool', 'Student Rec Natatorium', 'Natatorium'],
+   ['Southside Rec Center'],
+   ['Polo Road Rec Center'],
+   ['PEAP Building', 'PEAP'],
+   ['Buzbee Leadership Learning Center', 'Buzbee'],
+   ['Plank Leadership Learning Center'],
+   ['Schuhmacher Hall', 'Schuhmacher'],
+   ['Davis-Gary Hall', 'Davis Gary'],
+   ['Appelt Hall', 'Appelt'],
+   ['Haas Hall', 'Haas'],
+   ['Legett Hall', 'Leggett', 'Legett'],
+   ['Neeley Hall', 'Neeley'],
+   ['Clements Hall', 'Clements'],
+   ['Hobby Hall', 'Hobby'],
+   ['Lechner Hall', 'Lechner'],
+   ['Wells Hall', 'Wells'],
+   ['Underwood Hall', 'Underwood'],
+   ['Fowler Hall', 'Fowler'],
+   ['Hughes Hall', 'Hughes'],
+   ['McFadden Hall', 'McFadden'],
+   ['Eppright Hall', 'Eppright'],
+   ['Keathley Hall', 'Keathley'],
+   ['White Creek Apartments', 'White Creek'],
+   ['Spence Hall', 'Spence'],
+   ['Kiest Hall', 'Kiest'],
+   ['Briggs Hall', 'Briggs'],
+   ['Fountain Hall', 'Fountain'],
+   ['Gainer Hall', 'Gainer'],
+   ['Lacy Hall', 'Lacy'],
+   ['Leonard Hall', 'Leonard'],
+   ['Harrell Hall', 'Harrell'],
+   ['Whiteley Hall', 'Whiteley'],
+   ['White Hall'],
+   ['Utay Hall', 'Utay'],
+   ['Rudder Hall'],
+   ['Academic and Agency Building', 'A&A'],
+   ['Anthropology Building', 'ANTH'],
+   ['Biological Sciences Building', 'BSB'],
+   ['Butler Hall', 'Butler'],
+   ['Chemistry Annex'],
+   ['Entomology Research Lab'],
+   ['Gilchrist Building', 'Gilchrist'],
+   ['Henderson Hall', 'Henderson'],
+   ['Kimbrough Building', 'Kimbrough'],
+   ['Mail Services'],
+   ['Psychology Building', 'PSYC'],
+   ['Teague Research Center', 'Teague'],
+   ['Texas A&M Press'],
+   ['University Police Department', 'UPD'],
+   ['Visitor Center'],
+   ['Zoonotic Research Lab'],
+   ['Architecture Library'],
+   ['Policy Sciences & Economics Library', 'PSEL'],
+   ['Central Utility Plant', 'CUP']
+  ],
+  // Reveille (+100) — exactly 1 answer
+  [['Scoates Hall', 'scoates', 'SCTS']]
  ],
  [
   'Name an Aggie tradition',
-  ['Midnight Yell', ["Gig 'em", 'gigem'], '12th Man', 'Aggie Ring', 'Ring Day', 'Howdy'],
-  [['Campus Muster', 'muster', 'aggie muster'], 'Silver Taps', ['Aggie Bonfire', 'bonfire'], 'Ring Dunk', 'Yell Practice', 'Yell Leaders'],
-  ['Century Tree', 'Fish Camp', 'Maroon Out', 'Good Bull', 'Reveille', ['Aggie War Hymn', 'war hymn'], ["Fightin' Texas Aggie Band", 'aggie band', 'texas aggie band'], ['Pennies on Sully', 'sully', 'sul ross pennies']],
-  ['Elephant Walk', 'The Big Event', 'Final Review', 'Pull Out Day', 'Ring Dance', 'T-Camp', 'Boot Dance', 'Spirit of Aggieland', 'Brass Finale', 'Fish Drill Team', 'Aggie Brass', 'Senior Boots', ["Saw Varsity's Horns Off", 'saw varsitys horns off'], 'Hump It', ['Aggie Wildcat', 'wildcat'], 'Whoop', 'Step Off'],
-  [['Bonfire Remembrance', 'bonfire memorial']]
+  // Fish (+10)
+  [
+   ['Midnight Yell', 'Midnight Yell Practice'],
+   ["Gig 'em", 'gigem', 'Gig Em Aggies'],
+   ['12th Man', 'Twelfth Man'],
+   ['Aggie Ring', 'Ring'],
+   ['Howdy', 'Howdy Greeting'],
+   ['Reveille', 'Miss Rev', 'First Lady of Aggieland']
+  ],
+  // Sophomore (+30)
+  [
+   ['Campus Muster', 'Muster', 'Aggie Muster'],
+   ['Silver Taps'],
+   ['Aggie Bonfire', 'Bonfire'],
+   ['Ring Dunk'],
+   ['Ring Day'],
+   ['Yell Practice'],
+   ['Yell Leaders'],
+   ['Century Tree'],
+   ['Fish Camp'],
+   ['Aggie War Hymn', 'War Hymn'],
+   ["Fightin' Texas Aggie Band", 'Aggie Band', 'FTAB', 'Texas Aggie Band'],
+   ['Maroon Out'],
+   ['The Big Event', 'Big Event'],
+   ['Whoop']
+  ],
+  // Junior (+60)
+  [
+   ['Elephant Walk'],
+   ['Pennies on Sully', 'Sully', 'Sul Ross Pennies', 'Pennies on Sul Ross'],
+   ['Good Bull'],
+   ['Pull Out Day'],
+   ['Ring Dance'],
+   ['T-Camp', 'T Camp'],
+   ['Final Review'],
+   ['Senior Boots'],
+   ['Spirit of Aggieland'],
+   ['Saw Varsity’s Horns Off', 'Saw Varsitys Horns Off'],
+   ['Corps of Cadets', 'The Corps'],
+   ['Fish Drill Team'],
+   ['Ross Volunteers', 'RVs'],
+   ['Parsons Mounted Cavalry', 'PMC', 'Horseman'],
+   ['Aggie Wildcat', 'Wildcat'],
+   ['Hump It'],
+   ['Standing at Kyle Field', 'Standing All Game'],
+   ['Kissing After a Touchdown', 'Kiss Your Date'],
+   ['Walking on the Grass', 'Dont Walk on the Grass', 'No Grass at MSC'],
+   ['Remove Your Hat in the MSC', 'Hats Off in the MSC'],
+   ['BTHO', 'Beat the Hell Outta'],
+   ['Hullabaloo Caneck Caneck', 'Hullabaloo', 'Caneck Caneck'],
+   ['Old Army'],
+   ['Howdy Week']
+  ],
+  // Senior (+85)
+  [
+   ['Boot Dance'],
+   ['Brass Finale'],
+   ['Aggie Brass'],
+   ['Step Off'],
+   ['Locomotive', 'Locomotive Yell'],
+   ['Fifteen for Team', 'Fifteen', '15 for Team'],
+   ['Skyrocket', 'Skyrocket Yell'],
+   ['Horse Laugh'],
+   ['Farmers Fight'],
+   ['Choo Choo'],
+   ['Military Walk'],
+   ['March-In', 'March In'],
+   ['March to the Brazos'],
+   ['Pass Review'],
+   ['Singing Cadets'],
+   ['Singing at the Chapel'],
+   ['Pass-Back', 'Pass Back'],
+   ['Muster Roll Call', 'Answering Here'],
+   ['Here'],
+   ['Fish Fest'],
+   ['Sophomore Night'],
+   ['Junior E-Walk', 'E-Walk'],
+   ['Senior Yell'],
+   ['Aggie Ring Pull'],
+   ['Academic Plaza Silence'],
+   ['Sully Statue'],
+   ['Wrecking Crew'],
+   ['12th Man Kickoff Team'],
+   ['Junction Boys'],
+   ['Ol Sarge', 'Old Sarge'],
+   ['Bad Bull'],
+   ['Redass'],
+   ['2 Percent', '2 Percenter', 'Two Percenter'],
+   ['Aggie Code of Honor', 'Honor Code'],
+   ['Core Values'],
+   ['Replant'],
+   ['Aggie Moms'],
+   ['Aggie Muster Candles'],
+   ['Boot Line'],
+   ['Aggie Bonfire Stack'],
+   ['Cut', 'Bonfire Cut'],
+   ['Yellow Pot', 'Brown Pot', 'White Pot', 'Pink Pot', 'Red Pot'],
+   ['Midnight Yell at the Statue'],
+   ['Yell Practice Fable', 'Fable'],
+   ['Howdy Camp'],
+   ['Venture Camp'],
+   ['Connect Camp'],
+   ['Aggie Orientation'],
+   ['Gig Em Week'],
+   ['Rudder’s Rangers'],
+   ['Seal Team'],
+   ['Campus Clean Up'],
+   ['Thanks and Gig Em'],
+   ['Aggie Spirit'],
+   ['Keepers of the Spirit'],
+   ['Echo Spot'],
+   ['Three-Piece Band'],
+   ['Four-Way Cross'],
+   ['Block T'],
+   ['Lone Star Showdown'],
+   ['Southwestern Classic'],
+   ['Maroon Effect'],
+   ['Stripe the Stadium'],
+   ['Kyle Field Sway'],
+   ['Ring Wrap'],
+   ['Dunking Your Ring'],
+   ['Aggie Ring Ceremony'],
+   ['Transfer Camp'],
+   ['Fish Spurs', 'Spurs'],
+   ['Aggie Ring Day Pictures'],
+   ['Silver Taps Letters'],
+   ['Albritton Carillon'],
+   ['12th Man Foundation'],
+   ['Aggie Network'],
+   ['Fish Pond'],
+   ['Ring Check'],
+   ['Kiss Under the Century Tree'],
+   ['Walk Alone Under the Century Tree']
+  ],
+  // Reveille (+100) — exactly 1 answer
+  [['Bonfire Remembrance', 'Bonfire Memorial']]
  ],
  [
   'Name a residence hall',
+  // Fish (+10)
   ['Hullabaloo Hall', 'The Commons', 'White Creek Apartments'],
+  // Sophomore (+30)
   ['Mosher Hall', 'Dunn Hall', 'Aston Hall', 'Krueger Hall'],
-  ['Moses Hall', 'Walton Hall', 'Hart Hall', 'Davis-Gary Hall', 'Schuhmacher Hall', 'Appelt Hall', 'Haas Hall'],
-  ['Legett Hall', 'Neeley Hall', 'Clements Hall', 'Hobby Hall', 'Lechner Hall', 'Wells Hall', 'Underwood Hall', 'Rudder Hall', 'Fowler Hall', 'Hughes Hall', 'McFadden Hall', 'Eppright Hall', 'Leonard Hall', 'Briggs Hall', 'Harrell Hall', 'Harrington Hall', 'Lamar Hall', 'Lucas Hall', 'Plank Hall', 'Sanders Hall', 'Spence Hall', 'Whiteley Hall', 'Utay Hall', 'Gainer Hall', 'Bizzell Hall', 'Parker Hall', 'Crocker Hall'],
-  [['Keathley Hall', 'keathley']]
+  // Junior (+60)
+  [
+   'Moses Hall',
+   'Walton Hall',
+   'Hart Hall',
+   ['Davis-Gary Hall', 'Davis Gary'],
+   ['Schuhmacher Hall', 'Schuhmacher', 'Schumacher'],
+   'Appelt Hall',
+   'Haas Hall',
+   'The Gardens Apartments'
+  ],
+  // Senior (+85) — all remaining Northside, Southside, all 12 Corps Quad halls, and historic former dorms
+  [
+   ['Legett Hall', 'Leggett'],
+   'Neeley Hall',
+   'Clements Hall',
+   ['Hobby Hall', 'Oveta Culp Hobby'],
+   'Lechner Hall',
+   ['Wells Hall', 'Clyde Wells'],
+   'Underwood Hall',
+   'Rudder Hall',
+   'Fowler Hall',
+   'Hughes Hall',
+   'McFadden Hall',
+   'Eppright Hall',
+   'Bizzell Hall',
+   'Parker Hall',
+   // All 12 Corps of Cadets Quad Halls
+   'Spence Hall',
+   'Kiest Hall',
+   'Briggs Hall',
+   'Fountain Hall',
+   'Gainer Hall',
+   'Lacy Hall',
+   'Leonard Hall',
+   'Harrell Hall',
+   'Whiteley Hall',
+   'White Hall',
+   'Harrington Hall',
+   'Utay Hall',
+   // Additional/Historic/Commons halls
+   'Nagle Hall',
+   'Milner Hall',
+   'Hotard Hall',
+   'Holder Hall',
+   'Crocker Hall',
+   'Moore Hall',
+   'McInnis Hall',
+   'Cain Hall',
+   'Lamar Hall',
+   'Lucas Hall',
+   'Plank Hall',
+   'Sanders Hall',
+   'Goldberg Hall',
+   'Harrigan Hall',
+   'Knights Hall',
+   'Passel Hall',
+   'Schuber Hall',
+   'Harte Hall',
+   'Welder Hall',
+   'Buzbee Hall',
+   'Law Hall',
+   'Puryear Hall',
+   'Mitchell Hall',
+   'Bracher Hall',
+   'Macy Hall',
+   'Margaret Hall',
+   'Brazos Hall'
+  ],
+  // Reveille (+100) — exactly 1 answer
+  [['Keathley Hall', 'Keathley', 'Keathly']]
  ],
  [
   'Name a former Aggie football player',
-  [['Johnny Manziel', 'manziel', 'johnny football'], 'Mike Evans'],
-  ['Von Miller', 'Myles Garrett', 'Ryan Tannehill'],
-  [["De'Von Achane", 'devon achane', 'achane'], 'Christian Kirk', 'Kellen Mond', 'Kyler Murray', 'Kyle Allen', 'Josh Reynolds', 'Tyreek Chappell', 'Justin Madubuike', 'Erik McCoy'],
-  ['Jake Matthews', 'Trayveon Williams', 'Isaiah Spiller', 'Javorski Lane', 'Braden Mann', 'Ryan Swope', 'Zach Calzada', 'Haynes King', 'Randy Bullock', 'Trevor Knight', 'Speedy Noil', 'Demani Richardson', 'John Kimbrough', 'John David Crow', 'Dat Nguyen', 'Bucky Richardson', 'Aaron Glenn', 'Ray Childress', 'Yale Lary', 'Lester Hayes', 'Dante Hall', 'Bethel Johnson', 'Quinton Coryatt', 'Shane Lechler', 'Jason Glenn', 'Richmond Webb', 'Jacob Green'],
+  // Fish (+10)
+  [
+   ['Johnny Manziel', 'Manziel', 'Johnny Football'],
+   ['Mike Evans', 'Evans'],
+   ['Myles Garrett', 'Garrett'],
+   ['Von Miller', 'Miller']
+  ],
+  // Sophomore (+30)
+  [
+   ['Ryan Tannehill', 'Tannehill'],
+   ["De'Von Achane", 'Devon Achane', 'Achane'],
+   ['Christian Kirk', 'Kirk'],
+   ['Kellen Mond', 'Mond'],
+   ['Kyler Murray', 'Murray'],
+   ['Jake Matthews', 'Matthews'],
+   ['John David Crow', 'Crow'],
+   ['Dat Nguyen', 'Nguyen']
+  ],
+  // Junior (+60)
+  [
+   ['Kyle Allen'],
+   ['Josh Reynolds', 'Reynolds'],
+   ['Trayveon Williams'],
+   ['Isaiah Spiller', 'Spiller'],
+   ['Justin Madubuike', 'Madubuike'],
+   ['Erik McCoy', 'McCoy'],
+   ['Braden Mann', 'Mann'],
+   ['Ryan Swope', 'Swope'],
+   ['Zach Calzada', 'Calzada'],
+   ['Haynes King'],
+   ['Randy Bullock', 'Bullock'],
+   ['Trevor Knight', 'Knight'],
+   ['Speedy Noil', 'Noil'],
+   ['Demani Richardson'],
+   ['Tyreek Chappell'],
+   ['Evan Stewart'],
+   ['Noah Thomas'],
+   ['Conner Weigman', 'Weigman'],
+   ['Max Johnson'],
+   ['Nick Starkel', 'Starkel'],
+   ['Kenny Hill'],
+   ['Luke Joeckel', 'Joeckel'],
+   ['Germain Ifedi', 'Ifedi'],
+   ['Dan Campbell', 'Campbell'],
+   ['Shane Lechler', 'Lechler'],
+   ['Dante Hall'],
+   ['Aaron Glenn'],
+   ['Ray Childress', 'Childress'],
+   ['Yale Lary', 'Lary'],
+   ['Lester Hayes', 'Hayes'],
+   ['Kenyon Green'],
+   ['DeMarvin Leal', 'Leal'],
+   ['Edgerrin Cooper', 'Cooper'],
+   ['Ainias Smith'],
+   ['Shemar Stewart'],
+   ['Nic Scourton', 'Scourton'],
+   ['Shemar Turner'],
+   ['KC Concepcion', 'Concepcion'],
+   ['Chase Bisontis', 'Bisontis'],
+   ['Cashius Howell'],
+   ['Nate Boerkircher', 'Boerkircher'],
+   ['Tyler Onyedim', 'Onyedim'],
+   ['Albert Regis'],
+   ['Donovan Wilson'],
+   ['Jace Sternberger', 'Sternberger'],
+   ['Martellus Bennett', 'Bennett'],
+   ['Stephen McGee', 'McGee']
+  ],
+  // Senior (+85) — extensive NFL draft & historic Aggie legends
+  [
+   'John Kimbrough',
+   'Jack Pardee',
+   'Bob Smith',
+   'Joe Routt',
+   'Charlie Krueger',
+   'Gene Stallings',
+   'Tony Franklin',
+   'Curtis Dickey',
+   'Bubba Bean',
+   'Jacob Green',
+   'Richmond Webb',
+   'Quentin Coryatt',
+   'Kevin Smith',
+   'Bucky Richardson',
+   'Kevin Murray',
+   'Corey Pullig',
+   'Jerrod Johnson',
+   'Edd Hargett',
+   'R.C. Slocum',
+   'Dave Elmendorf',
+   'Garland Boyette',
+   'Dick Todd',
+   'Sam Adams',
+   'Pat Thomas',
+   'Homer Jordan',
+   'Anthony Toney',
+   'Johnny Hector',
+   'Matt Darwin',
+   'Mark Lewis',
+   'Ken Reeves',
+   'Thomas Sanders',
+   'Aaron Wallace',
+   'Mike Jones',
+   'Mickey Washington',
+   'Gary Jones',
+   'Terry Price',
+   'Rodney Thomas',
+   'Antonio Armstrong',
+   'Reggie Brown',
+   'Leeland McElroy',
+   'Ray Mickens',
+   'Detron Smith',
+   'Hunter Goodwin',
+   'Hayward Clay',
+   'Brandon Mitchell',
+   'Albert Connell',
+   'Calvin Collins',
+   'Ed Jasper',
+   'Chris Ruhman',
+   'Steve McKinney',
+   'Rex Tucker',
+   'Rich Coady',
+   'Warrick Holdman',
+   'Cameron Spikes',
+   'Jason Webster',
+   'Chris Cole',
+   'Robert Ferguson',
+   'Ron Edwards',
+   'Michael Jameson',
+   'Jason Glenn',
+   'Chris Taylor',
+   'Ronald Flemons',
+   'Seth McKinney',
+   'Rocky Bernard',
+   'Ty Warren',
+   'Sammy Davis',
+   'Bethel Johnson',
+   'Terrence Kiel',
+   'Taylor Whitley',
+   'Chance Pearce',
+   'Jamaar Taylor',
+   'Terrence Murphy',
+   'Geoff Hangartner',
+   'Mike Montgomery',
+   'Johnny Jolly',
+   'Reggie McNeal',
+   'Cody Wallace',
+   'Red Bryant',
+   'Chris Harrington',
+   'Corey Clark',
+   'Mike Goodson',
+   'Jordan Pugh',
+   'Cyrus Gray',
+   'Terrence Frederick',
+   'Christine Michael',
+   'Damontre Moore',
+   'Sean Porter',
+   'Cedric Ogbuehi',
+   'Jarvis Harrison',
+   'Brandon Williams',
+   'Drew Kaser',
+   'Justin Evans',
+   'Daeshon Hall',
+   'Jermaine Eluemunor',
+   'Armani Watts',
+   'Damion Ratley',
+   'Kingsley Keke',
+   'Daylon Mack',
+   'Bobby Brown III',
+   'Dan Moore Jr.',
+   'Buddy Johnson',
+   'Micheal Clemons',
+   'Antonio Johnson',
+   'Jaylon Jones',
+   'McKinnley Jackson',
+   'Layden Robinson',
+   'Will Lee III',
+   'Dametrious Crownover',
+   "Ar'maj Reed-Adams",
+   'Javorski Lane',
+   'Ricky Seals-Jones',
+   'Jhamon Ausbon',
+   'Jalen Wydermyer',
+   'Baylor Cupp',
+   'Charles Omenihu',
+   'Tyrel Dodson',
+   'Otaro Alaka',
+   "Leon O'Neal",
+   'Randy McCown',
+   'Jameill Showers',
+   'Jake Hubenak',
+   'Kendrick Rogers',
+   'Koda Martin',
+   'Connor McQueen',
+   'Carson Green',
+   'Kenyatta Watson',
+   'Myles Jones',
+   'Devin Morris',
+   'Fadil Diggs',
+   'Walter Nolen',
+   'Evan Pryor',
+   'Rueben Owens',
+   'Amari Daniels',
+   'EJ Smith',
+   'Moose Muhammad III',
+   'Caden Davis',
+   'Randy Bond',
+   'Nik Constantinou',
+   'Donovan Green',
+   'Taurean York',
+   'Le’Veon Moss',
+   'Marcel Reed'
+  ],
+  // Reveille (+100) — exactly 1 answer
   [['E. King Gill', 'e king gill', 'king gill']]
  ],
  [
   'Name an engineering discipline at A&M',
-  [['Mechanical Engineering', 'meen', 'mech e', 'mechanical'], ['Computer Science', 'cs', 'cpsc']],
-  [['Electrical Engineering', 'ee', 'elen', 'electrical'], ['Computer Engineering', 'ce', 'cpen', 'computer'], ['Aerospace Engineering', 'aero', 'aerospace']],
-  [['Civil Engineering', 'cven', 'civil'], ['Chemical Engineering', 'chen', 'chemical'], ['Biomedical Engineering', 'bmen', 'biomedical'], ['Industrial & Systems Engineering', 'isen', 'industrial', 'industrial and systems'], ['Space Engineering', 'space'], ['Data Engineering', 'data']],
-  [['Petroleum Engineering', 'pete', 'petroleum'], ['Nuclear Engineering', 'nuen', 'nuclear'], ['Ocean Engineering', 'ocen', 'ocean'], ['Materials Science & Engineering', 'msen', 'materials science'], ['Environmental Engineering', 'even', 'environmental'], ['Architectural Engineering', 'aren', 'architectural'], ['Interdisciplinary Engineering', 'ited', 'interdisciplinary'], ['Electronic Systems Engineering Technology', 'eset'], ['Manufacturing & Mechanical Engineering Technology', 'mmet'], ['Industrial Distribution', 'id', 'idis'], ['Multidisciplinary Engineering Technology', 'mxet']],
-  [['Biological & Agricultural Engineering', 'baen', 'biological and agricultural', 'agricultural engineering']]
+  // Fish (+10)
+  [
+   ['Mechanical Engineering', 'MEEN', 'Mech E', 'Mechanical'],
+   ['Computer Science', 'CS', 'CPSC', 'Comp Sci']
+  ],
+  // Sophomore (+30)
+  [
+   ['Electrical Engineering', 'EE', 'ELEN', 'Electrical'],
+   ['Computer Engineering', 'CE', 'CPEN', 'Comp E', 'Computer'],
+   ['Aerospace Engineering', 'AERO', 'Aerospace'],
+   ['Civil Engineering', 'CVEN', 'Civil'],
+   ['Chemical Engineering', 'CHEN', 'Chemical']
+  ],
+  // Junior (+60)
+  [
+   ['Biomedical Engineering', 'BMEN', 'Biomedical', 'Biomed'],
+   ['Industrial & Systems Engineering', 'ISEN', 'Industrial', 'Industrial and Systems'],
+   ['Petroleum Engineering', 'PETE', 'Petroleum'],
+   ['Nuclear Engineering', 'NUEN', 'Nuclear'],
+   ['Architectural Engineering', 'AREN', 'Architectural'],
+   ['Environmental Engineering', 'EVEN', 'Environmental'],
+   ['Space Engineering', 'Space'],
+   ['Data Engineering', 'Data']
+  ],
+  // Senior (+85) — all remaining ETID, Multidisciplinary, graduate & specialized tracks
+  [
+   ['Ocean Engineering', 'OCEN', 'Ocean'],
+   ['Materials Science & Engineering', 'MSEN', 'Materials Science', 'Materials'],
+   ['Interdisciplinary Engineering', 'ITED', 'Interdisciplinary'],
+   ['Electronic Systems Engineering Technology', 'ESET'],
+   ['Manufacturing & Mechanical Engineering Technology', 'MMET'],
+   ['Industrial Distribution', 'ID', 'IDIS'],
+   ['Multidisciplinary Engineering Technology', 'MXET'],
+   ['General Engineering', 'GE', 'ETAM'],
+   ['Computing', 'COMP'],
+   ['Software Engineering', 'Software'],
+   ['Mechatronics', 'Mechatronics Engineering'],
+   ['Robotics', 'Robotics Engineering'],
+   ['Cybersecurity Engineering', 'Cybersecurity'],
+   ['Structural Engineering', 'Structural'],
+   ['Thermal Engineering', 'Thermal'],
+   ['Systems Engineering', 'Systems'],
+   ['Safety Engineering', 'Safety'],
+   ['Engineering Management', 'Management'],
+   ['Engineering Physics', 'Physics'],
+   ['Subsea Engineering', 'Subsea'],
+   ['Energy Engineering', 'Energy'],
+   ['Health Physics'],
+   ['Geotechnical Engineering', 'Geotechnical'],
+   ['Transportation Engineering', 'Transportation'],
+   ['Water Resources Engineering', 'Water Resources'],
+   ['Electro-Marine Engineering', 'Electro Marine'],
+   ['Nanotechnology', 'Nano'],
+   ['Controls Engineering', 'Controls'],
+   ['Embedded Systems'],
+   ['Construction Engineering', 'Construction'],
+   ['Agricultural Systems Management', 'AGSM'],
+   ['Biotechnical Engineering', 'Biotechnical'],
+   ['Optical Engineering', 'Optical'],
+   ['Quantum Engineering', 'Quantum']
+  ],
+  // Reveille (+100) — exactly 1 answer
+  [['Biological & Agricultural Engineering', 'BAEN', 'Biological and Agricultural', 'Agricultural Engineering']]
  ],
  [
   'Name a restaurant in Century Square',
-  ['CAVA', ['Hopdoddy Burger Bar', 'hopdoddy'], ['Blaze Pizza', 'blaze'], ['PORTERS Dining + Bar', 'porters']],
-  [['Sweet Paris Crêperie', 'sweet paris', 'sweet paris creperie'], ['Lick Honest Ice Creams', 'lick'], "Tiff's Treats", 'Harvest Coffee'],
-  ['Houston Hot Chicken', 'Sharetea', ["Juanita's Tex Mex Cantina", 'juanitas', 'juanita'], 'CoCo Shrimp'],
-  [["Red's Ice House", 'reds', 'reds ice house'], ['4 Brothers NY Bagels', '4 brothers', 'four brothers'], 'Hey Sugar', ['The Canteen', 'canteen', 'the canteen restaurant and bar']],
+  // Fish (+10)
+  [
+   'CAVA',
+   ['Hopdoddy Burger Bar', 'Hopdoddy'],
+   ['Blaze Pizza', 'Blaze'],
+   ['PORTERS Dining + Bar', 'Porters', 'Porters Dining']
+  ],
+  // Sophomore (+30)
+  [
+   ['Sweet Paris Crêperie', 'Sweet Paris', 'Sweet Paris Creperie'],
+   ['Lick Honest Ice Creams', 'Lick', 'Lick Ice Cream'],
+   "Tiff's Treats",
+   ['Harvest Coffee Bar', 'Harvest Coffee', 'Harvest'],
+   'Houston Hot Chicken',
+   'Sharetea'
+  ],
+  // Junior (+60)
+  [
+   ["Juanita's Tex Mex Cantina", 'Juanitas', 'Juanita', 'Juanitas Tex Mex'],
+   ['CoCo Shrimp', 'Coco Shrimp'],
+   ["Red's Ice House", 'Reds', 'Reds Ice House'],
+   ['4 Brothers NY Bagels', '4 Brothers', 'Four Brothers'],
+   'Hey Sugar',
+   ['Star Cinema Grill', 'Star Cinema']
+  ],
+  // Senior (+85) — Cavalry Court bar/grill + well-known former Century Square tenants
+  [
+   ['The Canteen Bar & Grill', 'Canteen', 'The Canteen', 'Canteen Restaurant and Bar'],
+   ["Mo's Irish Pub", 'Mos Irish Pub', 'Mos'],
+   ["Zoës Kitchen", 'Zoes Kitchen', 'Zoes'],
+   ['Piada Italian Street Food', 'Piada'],
+   'Pokeworks',
+   ['Mess Waffles, Etc.', 'Mess Waffles', 'Mess']
+  ],
+  // Reveille (+100) — exactly 1 answer
   [['1791 Whiskey Bar', '1791']]
  ],
  [
   'Name a place to study on campus',
-  [['Evans Library', 'evans', 'sterling c evans'], ['MSC', 'Memorial Student Center']],
-  [['Zachry Engineering Complex', 'zach', 'zachry'], 'The Commons', ['Dorm', 'my dorm'], 'Starbucks'],
-  [['West Campus Library', 'wcl'], ['Business Library', 'blcc'], 'Wehner Building', 'Academic Building', 'Blocker Building', 'The Quad', 'Aggie Park', 'Rudder Tower'],
-  [['Evans Annex', 'annex', 'library annex'], 'The Gardens', ['MSC Flag Room', 'flag room'], 'Langford Architecture Center', 'Hullabaloo Hall', ['Emerging Technologies Building', 'etb'], ['Innovative Learning Classroom Building', 'ilcb'], ['Student Computing Center', 'scc'], ['Open Access Lab', 'oal'], ['Medical Sciences Library', 'msl'], 'Architecture Library', ['Policy Sciences & Economics Library', 'psel'], 'All Faiths Chapel', 'Horticulture Gardens', 'Century Tree', 'Fish Pond', 'Kelsey Reading Room'],
-  [['Cushing Memorial Library', 'cushing']]
+  // Fish (+10)
+  [
+   ['Evans Library', 'Evans', 'Sterling C Evans', 'Sterling C Evans Library'],
+   ['MSC', 'Memorial Student Center'],
+   ['Zachry Engineering Education Complex', 'Zach', 'Zachry', 'ZACH']
+  ],
+  // Sophomore (+30)
+  [
+   ['The Commons', 'Commons'],
+   ['West Campus Library', 'WCL'],
+   ['Starbucks', 'Quadbucks'],
+   ['Dorm', 'My Dorm', 'My Room', 'Residence Hall'],
+   ['Evans Annex', 'Annex', 'Library Annex'],
+   ['MSC Flag Room', 'Flag Room'],
+   ['Wehner Building', 'Wehner', 'Mays']
+  ],
+  // Junior (+60)
+  [
+   ['Business Library', 'BLCC'],
+   ['Medical Sciences Library', 'MSL'],
+   ['Academic Building', 'ACAD', 'Academic Plaza'],
+   ['Blocker Building', 'Blocker', 'BLOC'],
+   ['The Quad', 'Quad'],
+   ['Aggie Park'],
+   ['Rudder Tower', 'Rudder'],
+   ['Hullabaloo Hall', 'Hullabaloo'],
+   ['The Gardens', 'Reta A Haynes Gardens', 'Texas A&M Gardens'],
+   ['Student Computing Center', 'SCC'],
+   ['Open Access Lab', 'OAL'],
+   ['Langford Architecture Center', 'Langford'],
+   ['Emerging Technologies Building', 'ETB'],
+   ['Innovative Learning Classroom Building', 'ILCB'],
+   ['Interdisciplinary Life Sciences Building', 'ILSB'],
+   ['Liberal Arts and Arts & Humanities Building', 'LAAH']
+  ],
+  // Senior (+85) — specific floors, reading rooms, outdoor spots, departmental buildings
+  [
+   ['Evans 5th Floor', '5th Floor Evans'],
+   ['Evans 4th Floor', '4th Floor Evans'],
+   ['Evans 3rd Floor', '3rd Floor Evans'],
+   ['Evans 2nd Floor', '2nd Floor Evans'],
+   ['Evans 1st Floor', 'Study Pods'],
+   ['Evans Annex 5th Floor', 'Annex 5th Floor'],
+   ['Architecture & Art Library', 'Architecture Library', 'Annex 6th Floor'],
+   ['Policy Sciences & Economics Library', 'PSEL'],
+   ['Kelsey Reading Room'],
+   ['Zachry 5th Floor', '5th Floor Zachry'],
+   ['Zachry Green Roof', 'Green Roof'],
+   ['MSC 2nd Floor Walkway', 'MSC Walkway', 'MSC Rudder Walkway'],
+   ['MSC 12th Man Hall', '12th Man Hall'],
+   ['MSC Game Room', 'Evans Game Room', 'Game Room'],
+   ['The Studio'],
+   ['Maker Zone'],
+   ['All Faiths Chapel', 'Chapel'],
+   ['Horticulture Gardens'],
+   ['Century Tree'],
+   ['Fish Pond'],
+   ['George Bush Library Pond', 'Bush Pond', 'Bush Library'],
+   ['White Creek Apartments', 'White Creek'],
+   ['Sbisa Dining Hall', 'Sbisa'],
+   ['Duncan Dining Hall', 'Duncan'],
+   ['Halbouty Geosciences Building', 'Halbouty'],
+   ['Heldenfels Hall', 'Heldenfels'],
+   ['Mitchell Physics Building', 'Mitchell Physics', 'MPHY'],
+   ['Peterson Building', 'Peterson', 'PETR'],
+   ['Wisenbaker Engineering Building', 'Wisenbaker', 'WERC'],
+   ['Harrington Tower', 'Harrington'],
+   ['Chemistry Building', 'Chem'],
+   ['Koldus Building', 'Koldus'],
+   ['Kleberg Center', 'Kleberg'],
+   ['AGLS Building', 'AGLS'],
+   ['Heep Center', 'Heep'],
+   ['Francis Hall', 'Francis'],
+   ['YMCA Building', 'YMCA'],
+   ['Nagle Hall', 'Nagle'],
+   ['Cain Building', 'JCAIN'],
+   ['Thompson Hall', 'Thompson'],
+   ['Coke Building', 'Coke'],
+   ['Polo Road Garage', 'Polo'],
+   ['Student Recreation Center', 'Rec Center', 'Rec'],
+   ['Reed Arena'],
+   ['Buzbee Leadership Learning Center', 'Buzbee'],
+   ['Plank Leadership Learning Center', 'Plank'],
+   ['The Pavilion', 'Pavilion'],
+   ['Market Express'],
+   ['West Campus Library 3rd Floor', 'WCL 3rd Floor'],
+   ['Student Veteran Study Room'],
+   ['Courtyard', 'Quad Courtyard'],
+   ['Academic Plaza Lawn', 'Lawn'],
+   ['Aggie Park Bench'],
+   ['Kyle Field'],
+   ['Albritton Bell Tower', 'Albritton'],
+   ['Brazos']
+  ],
+  // Reveille (+100) — exactly 1 answer
+  [['Cushing Memorial Library', 'Cushing']]
  ]
 ]
 
-const prefixes = /^(the|texas a ?m|texas a and m|tamu|aggie)\s+/
-const suffixes = /\s+(hall|building|center|complex|library|memorial|tower|field|arena|stadium|pavilion|chapel|engineering|science|sciences|department|diner|restaurant|bar|cantina|ice house|ice creams|burger bar|pizza|coffee|bagels|ny bagels|creperie|whiskey bar|commons|apartments|dorm|practice)$/
+const prefixes = /^(the|texas a ?m|texas a and m|tamu|aggie|historic|old)\s+/
+const commonSuffixes = /\s+(hall|building|bldg|center|complex|library|memorial|tower|field|arena|stadium|pavilion|chapel|plaza|garage|commons|apartments|dorm|practice|park|room)$/
+const engSuffixes = /\s+(engineering|technology|science|sciences|department|major|program)$/
+const foodSuffixes = /\s+(restaurant|bar|grill|cantina|ice house|ice creams|ice cream|burger bar|pizza|coffee bar|coffee|bagels|ny bagels|creperie|whiskey bar|dining|and bar|pub|street food|etc)$/
+const nameSuffixes = /\s+(jr|sr|ii|iii|iv)$/
 
-function norm(s: string): string {
+function norm(s: string, qIdx = -1): string {
  let v = s
   .normalize('NFKD')
   .replace(/[\u0300-\u036f]/g, '')
   .toLowerCase()
   .replace(/&/g, ' and ')
-  .replace(/['’`]/g, '')
-  .replace(/[^a-z0-9]+/g, ' ')
+  .replace(/['’`+.,()/-]+/g, ' ')
+  .replace(/\s+/g, ' ')
   .trim()
  v = v.replace(prefixes, '')
- while (suffixes.test(v)) v = v.replace(suffixes, '').trim()
+ const suf =
+  qIdx === 3
+   ? nameSuffixes
+   : qIdx === 4
+    ? engSuffixes
+    : qIdx === 5
+     ? foodSuffixes
+     : qIdx === 0 || qIdx === 2 || qIdx === 6
+      ? commonSuffixes
+      : /\s+(practice|yell|greeting|tradition)$/
+ while (suf.test(v)) v = v.replace(suf, '').trim()
+ if (qIdx === 0 || qIdx === 6) {
+  // Also strip trailing engineering/education descriptors after building names (e.g. "zachary engineering building")
+  while (/\s+(engineering|education|sciences|memorial|dining|hall|building|center|complex|library)$/.test(v)) {
+   v = v.replace(/\s+(engineering|education|sciences|memorial|dining|hall|building|center|complex|library)$/, '').trim()
+  }
+ }
  return v.replace(/[^a-z0-9]/g, '')
 }
 
@@ -94,19 +875,12 @@ function editDist(a: string, b: string): number {
  return dp[m][n]
 }
 
-function matchesEntry(inputNorm: string, entry: Entry): boolean {
- const forms = Array.isArray(entry) ? entry : [entry]
- return forms.some((f) => {
-  const target = norm(f)
-  if (!target) return false
-  if (inputNorm === target) return true
-  const maxDist = target.length <= 4 ? 0 : target.length <= 7 ? 1 : 2
-  return maxDist > 0 && editDist(inputNorm, target) <= maxDist
- })
-}
-
 function canonical(entry: Entry): string {
  return Array.isArray(entry) ? entry[0] : entry
+}
+
+function formsOf(entry: Entry): string[] {
+ return Array.isArray(entry) ? entry : [entry]
 }
 
 export async function GET() {
@@ -122,9 +896,32 @@ export async function POST(req: Request) {
  const { i, a } = (await req.json()) as { i: number; a?: string }
  const row = bank[i]
  if (!Number.isInteger(i) || !row) return Response.json({}, { status: 400 })
- const inputNorm = typeof a === 'string' ? norm(a) : ''
- const r = inputNorm
-  ? (row.slice(1) as Entry[][]).findIndex((group) => group.some((entry) => matchesEntry(inputNorm, entry)))
-  : -1
+ const inputNorm = typeof a === 'string' ? norm(a, i) : ''
+ if (!inputNorm) return Response.json({ q: row[0], r: -1 })
+ const groups = row.slice(1) as Entry[][]
+ // Pass 1: exact normalized match across all tiers (prevents fuzzy match stealing an exact match in a lower/higher tier)
+ let r = groups.findIndex((group) =>
+  group.some((entry) => formsOf(entry).some((f) => norm(f, i) === inputNorm))
+ )
+ // Pass 2: Damerau-Levenshtein typo tolerance
+ if (r < 0) {
+  let bestTier = -1
+  let bestDist = 3
+  for (let t = 0; t < groups.length; t++) {
+   for (const entry of groups[t]) {
+    for (const f of formsOf(entry)) {
+     const target = norm(f, i)
+     const maxDist = target.length <= 4 ? 0 : target.length <= 7 ? 1 : 2
+     if (maxDist === 0) continue
+     const d = editDist(inputNorm, target)
+     if (d <= maxDist && d < bestDist) {
+      bestDist = d
+      bestTier = t
+     }
+    }
+   }
+  }
+  r = bestTier
+ }
  return Response.json({ q: row[0], r })
 }
