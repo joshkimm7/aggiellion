@@ -5,9 +5,8 @@ export default defineConfig({
   name: "aggiellion",
   entrypoint: "./worker.ts",
   compatibilityDate: "2026-12-21",
-  assets: {runWorkerFirst:["/api/*","/admin","/admin/*"]},
   env: {
-   ANALYTICS_DB: bindings.d1({id:"9ced8d96-638d-4330-b4ba-631e58175252",name:"aggiellion-analytics"}),
+   ANALYTICS_DB: bindings.d1({id:"9ced8d96-638d-4330-b4ba-631e58175252"}),
    AGGIELLION_ADMIN_PASSWORD: bindings.secret()
   }
  },
