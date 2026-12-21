@@ -2052,6 +2052,269 @@ const bank: Array<[string, Entry[], Entry[], Entry[], Entry[], [Entry]]> = [
 ]
 
 bank.push(...day2Bank)
+// Additional undergraduate catalog and Get Involved entries for flight 2.
+const additionalCourses: [string,string][] = [
+ ["MARR 102", "Engine Room Resource Management and Dynamics"],
+ ["ECEN 209", "Introduction to Computer Programming and Algorithms"],
+ ["ECEN 210", "Computer Programming and Algorithms"],
+ ["ECEN 214", "Electrical Circuit Theory"],
+ ["ECEN 215", "Principles of Electrical Engineering"],
+ ["ECEN 248", "Introduction to Digital Systems Design"],
+ ["ECEN 250", "Machine Learning for Electrical Engineering"],
+ ["ECEN 285", "Directed Studies"],
+ ["ECEN 289", "Special Topics in..."],
+ ["ECEN 291", "Research"],
+ ["ECEN 303", "Random Signals and Systems"],
+ ["ECEN 314", "Signals and Systems"],
+ ["ECEN 322", "Electric and Magnetic Fields"],
+ ["ECEN 325", "Electronics"],
+ ["ECEN 326", "Electronic Circuits"],
+ ["ECEN 333", "At the Interface of Engineering and Life Sciences"],
+ ["ECEN 340", "Electric Energy Conversion"],
+ ["ECEN 360", "Computational Data Science"],
+ ["ECEN 370", "Electronic Properties of Materials"],
+ ["ECEN 399", "High Impact Professional Development"],
+ ["ECEN 411", "Introduction to Magnetic Resonance Imaging and Magnetic Resonance Spectroscopy"],
+ ["ECEN 412", "Ultrasound Imaging"],
+ ["ECEN 414", "Biosensors"],
+ ["ECEN 415", "Physical and Economical Operations of Sustainable Energy Systems"],
+ ["ECEN 419", "Genomic Signal Processing"],
+ ["ECEN 420", "Linear Control Systems"],
+ ["ECEN 423", "Computer and Wireless Networks"],
+ ["ECEN 424", "Fundamentals of Networking"],
+ ["ECEN 425", "Radio Frequency and Microwave Engineering"],
+ ["ECEN 426", "Security of Embedded Systems"],
+ ["ECEN 431", "RF Circuits for Wireless Communications"],
+ ["ECEN 432", "Data Conversion Systems and Circuits"],
+ ["ECEN 433", "Advanced Micromachining Technologies for the Informational Era"],
+ ["ECEN 435", "Audio Engineering"],
+ ["ECEN 438", "Power Electronics"],
+ ["ECEN 447", "Digital Image Processing"],
+ ["ECEN 449", "Microprocessor Systems Design"],
+ ["ECEN 451", "Antenna Engineering"],
+ ["ECEN 453", "Microwave Solid-State Circuits and Systems"],
+ ["ECEN 454", "Digital Integrated Circuit Design"],
+ ["ECEN 455", "Digital Communications"],
+ ["MEEN 402", "Intermediate Design"],
+ ["MEEN 404", "Experimental Design and Data Analysis"],
+ ["HIST 289", "Special Topics in..."],
+ ["HIST 291", "Research"],
+ ["HIST 337", "War and Society in Europe Since 1900"],
+ ["HIST 339", "Eastern Europe"],
+ ["HIST 340", "Global Communism - Its Rise, Fall and Legacies"],
+ ["HIST 343", "Inter-American Relations"],
+ ["HIST 348", "Modern Middle East"],
+ ["HIST 378", "Afro-Latin America"],
+ ["HIST 379", "Modern Korea"],
+ ["HIST 380", "The Mongols in World History"],
+ ["HIST 433", "Digital Humanities Theory and Practice"],
+ ["HIST 436", "Seventeenth-Century Britain"],
+ ["HIST 463", "American Foreign Relations Since 1913"],
+ ["HIST 464", "International Developments Since 1918"],
+ ["HIST 471", "Survey of World History for Elementary Education Certification"],
+ ["HIST 472", "Programming for Historians"],
+ ["HIST 475", "Empires in History"],
+ ["HIST 484", "Internship"],
+ ["HIST 485", "Directed Studies"],
+ ["HIST 489", "Special Topics in..."],
+ ["HIST 491", "Research"],
+ ["HIST 497", "Independent Honors Studies"],
+ ["PBSI 251", "Survey of Industrial/Organizational Psychology"],
+ ["PBSI 285", "Directed Studies"],
+ ["PBSI 289", "Special Topics in..."],
+ ["PBSI 291", "Research"],
+ ["PBSI 301", "Elementary Statistics for Psychology"],
+ ["PBSI 302", "Research Design and Methods in Psychological Science"],
+ ["PBSI 305", "Psychology of Adjustment and Personal Growth"],
+ ["PBSI 330", "Personality"],
+ ["PBSI 332", "Neuroscience of Learning and Memory"],
+ ["PBSI 333", "Biology of Psychological Disorders"],
+ ["PBSI 336", "Drugs and Behavior"],
+ ["PBSI 340", "Learning"],
+ ["PBSI 346", "Psychology of Language"],
+ ["PBSI 350", "Cognitive Neuroscience"],
+ ["PBSI 352", "Organizational Psychology"],
+ ["PBSI 485", "Directed Studies"],
+ ["PBSI 489", "Special Topics in..."],
+ ["PBSI 491", "Research"],
+ ["ECON 446", "Financial Economics of Pensions and Endowments"],
+ ["ITSV 101", "Introduction to Information Technology Service Management"],
+ ["ITSV 272", "Foundations of Information Technology Management"],
+ ["ITSV 274", "Foundations of Networking"],
+ ["ITSV 303", "Unix System Administration Practices"],
+ ["ITSV 308", "Cybersecurity and Digital Ethics"],
+ ["ITSV 316", "Database Systems Administration and Application"],
+ ["ITSV 385", "Information Technology Management and Service Delivery"],
+ ["ITSV 396", "Foundations of Data Analytics in Information Technology Service Management"],
+ ["ITSV 412", "Contemporary Issues in Technology Management"],
+ ["ITSV 465", "DevOps and High Velocity Service Delivery"],
+ ["ITSV 475", "Information Technology Service Management Capstone I"],
+ ["ITSV 476", "Information Technology Service Management Capstone II"],
+ ["MICR 289", "Special Topics in..."],
+ ["MICR 291", "Research"],
+ ["MICR 489", "Special Topics in..."],
+ ["MICR 491", "Research"],
+ ["DDHS 3020", "Theory of Dental Hygiene Practice I"],
+ ["DDHS 3110", "Introduction To Dentistry"],
+ ["DDHS 3120", "Dental Anatomy"],
+ ["DDHS 3160", "Preclinical Dental Hygiene"],
+ ["DDHS 3220", "Oral Radiology"],
+ ["DDHS 3250", "Biomedical Sciences I"],
+ ["DDHS 3310", "Health Education and Behavioral Science"],
+ ["DDHS 3325", "Microbiology"],
+ ["DDHS 3340", "Biomedical Sciences II"],
+ ["DDHS 3410", "Introduction to Pathology"],
+ ["DDHS 3425", "Health Promotion and Disease Prevention"],
+ ["DDHS 3530", "Applied Dental Materials"],
+ ["DDHS 3830", "Clinical Dental Hygiene I"],
+ ["DDHS 4010", "National Board Review"],
+ ["DDHS 4015", "Pharmacology"],
+ ["DDHS 4025", "Oral Pathology"],
+ ["DDHS 4110", "Medical Emergencies"],
+ ["DDHS 4140", "Clinical Dental Hygiene III"],
+ ["DDHS 4210", "Professional Ethics"],
+ ["DDHS 4220", "Comprehensive Care Seminar"],
+ ["DDHS 4240", "Clinical Dental Hygiene IV"],
+ ["DDHS 4310", "Oral Radiography"],
+ ["DDHS 4320", "Perspectives in Dental Hygiene"],
+ ["DDHS 4410", "Gerontology"],
+ ["DDHS 4510", "Pediatric Dentistry"],
+ ["DDHS 4530", "Public and Community Health"],
+ ["DDHS 4610", "Periodontics"],
+ ["DDHS 4620", "Theory of Dental Hygiene Practice II"],
+ ["DDHS 4710", "Applied Research Methods"],
+ ["DDHS 4715", "Research Methods"],
+ ["DDHS 4810", "Local Anesthesia and Nitrous Oxide/Oxygen Sedation"],
+ ["DDHS 4820", "Clinical Dental Hygiene II"],
+ ["IDIS 443", "Distribution Project and Process Management"],
+ ["IDIS 444", "Distribution Project and Process Management II"],
+ ["IDIS 450", "Analytics for Distribution Operation"],
+ ["IDIS 464", "Distributor Operations and Financial Management"],
+ ["IDIS 471", "Industrial Business to Business Marketing"],
+ ["IDIS 481", "Seminar - Internship Preparation"],
+ ["IDIS 484", "Professional Internship"],
+ ["IDIS 485", "Directed Studies"],
+ ["IDIS 489", "Special Topics in..."],
+ ["IDIS 491", "Research"],
+ ["COMM 289", "Special Topics in..."],
+ ["COMM 291", "Research"],
+ ["COMM 301", "Rhetorical Theory"],
+ ["COMM 308", "Research Methods in Communication"],
+ ["COMM 320", "Organizational Communication"],
+ ["COMM 354", "Money, Power and Communication"],
+ ["COMM 370", "Health Communication"],
+ ["COMM 410", "Radio, Records and Popular Music"],
+ ["COMM 450", "Media Campaigns"],
+ ["COMM 483", "Health Communication Practicum"],
+ ["COMM 484", "Internship in Communication"],
+ ["COMM 485", "Directed Studies"],
+ ["COMM 487", "Communication, Diversity and Social Justice Capstone Experience"],
+ ["COMM 488", "Global Media Practicum"],
+ ["COMM 489", "Special Topics in..."],
+ ["COMM 491", "Research"],
+ ["COMM 497", "Independent Honors Studies"],
+ ["ANSC 439", "Feedlot Risk Management"],
+ ["ANSC 429", "Dairy Production Management"],
+ ["ANSC 432", "Equine Industry Tour"],
+ ["ANSC 434", "Animal Reproduction Management"],
+ ["ANSC 436", "Texas Panhandle Beef Production Tour"],
+ ["ANSC 437", "Marketing and Grading of Livestock and Meat"],
+ ["BAEN 366", "Transport Processes in Biological Systems"],
+ ["BAEN 370", "Measurement and Control of Biological Systems and Agricultural Processes"],
+ ["BAEN 375", "Design Fundamentals for Agricultural Machines and Structures"],
+ ["BAEN 399", "Professional Development"],
+ ["BAEN 401", "Bioprocess Systems Design"],
+ ["BAEN 412", "Hydraulic Power"],
+ ["GEOG 435", "Principles of Plant Geography"]
+]
+for(const [code,title] of additionalCourses){
+ const number=Number(code.split(' ')[1])
+ bank[13][number<200?2:number<300?3:4].push([code+' - '+title,code,title])
+}
+bank[11][4].push(
+ "Sisterhood of Aggie Mentors",
+ "Society of American Military Engineers",
+ "Kappa Delta Chi",
+ "Multicultural Greek Council",
+ "Cupcakes For A Cause",
+ "Gamma Phi Omega (Formerly Cygnets)",
+ "Lilies",
+ "Omega Chi Epsilon Chemical Engineering Honor Society",
+ "Freshmen Aggies Spreading Tradition",
+ "MSC Hospitality",
+ "TAMUG Yell Leaders",
+ "Texas A&M Class of 2029",
+ "Texas A&M Class of 2027",
+ "Texas A&M Class of 2028",
+ "The Society of Mechatronics Engineering Technology",
+ "Corps of Cadets Mens Basketball Team",
+ "Corps of Cadets Triathlon Team",
+ "Memorial Student Center Council",
+ "Asian Presidents Council",
+ "Texas A&M Chinese Student Association",
+ "Texas A&M Iron Spikes",
+ "Lambda Chi Alpha",
+ "Christians at Texas A&M",
+ "Sigma Gamma Rho",
+ "Sigma Chi Fraternity",
+ "Theta Chi Fraternity",
+ "Texas A&M Pre-Medical Society",
+ "Texas A&M HEARTS",
+ "Minority Association of Pre-Health and Pre-Medical"
+)
+bank[12][4].push(['01/04 Bonfire and Gig Em','01/04','1/4','Bonfire and Gig Em','Bonfire Gig Em'],['03/05 Yell Practice and Bush School','03/05','3/5','Yell Practice and Bush School','Yell Practice Bush School'])
+const extraForms: Record<string,string[]> = {
+ 'Computer Science':['CSCE','CompSci','Computer Sci'], 'General Engineering':['Engineering','ETAM'],
+ 'Computer Engineering':['C E N','CEEN','CPEG'], 'Biomedical Sciences':['Biomed'],
+ 'Political Science':['PoliSci','Political Sciences'], 'Communication':['Communications'],
+ 'Association for Computing Machinery':['ACM'], 'Baptist Student Ministry':['BSM'],
+ 'Multicultural Greek Council':['MGC'], 'Texas A&M Chinese Student Association':['CSA'],
+ 'Texas A&M Iron Spikes':['Iron Spikes'], 'Sigma Chi Fraternity':['Sigma Chi'],
+ 'Theta Chi Fraternity':['Theta Chi'], 'Freshmen Aggies Spreading Tradition':['FAST'],
+ 'Lambda Chi Alpha':['LXA'], 'Gamma Phi Omega (Formerly Cygnets)':['Gamma Phi Omega'],
+ 'Swimming and Diving':['swim','swimming diving','swim dive'], 'Track and Field':['track field','T&F'],
+ 'Basketball':['hoops','bball'], 'Volleyball':['vball'], 'Equestrian':['horse riding'],
+ 'Starbucks':['Quadbucks','Starbucks Coffee'], 'MSC Food Court':['Memorial Student Center Food Court','MSC','MSC retail'],
+ 'Sbisa Dining Hall':['Sbisa Dining'], '1876 Burgers':['1876 burger'], 'Aggie Express':['Aggie Express at Commons','Aggie Express at Hullabaloo'],
+ 'Pizza @ Underground':['pizza underground'], 'West Campus Food Hall':['West Campus Dining Hall']
+}
+const courseNicknames:Record<string,string[]>={
+ 'CSCE 221':['DSA','Data Structures','Data Structures & Algorithms'],
+ 'CSCE 222':['Discrete Structures'], 'CSCE 312':['Computer Organization','Comp Org'],
+ 'CSCE 313':['Computer Systems'], 'CSCE 120':['Program Design','Programming Design and Concepts'],
+ 'MATH 308':['Diff Eq','Differential Equations','DiffEQs'], 'MATH 304':['Linear Algebra'],
+ 'MATH 251':['Multivariable Calc','Calc III'], 'MATH 152':['Engineering Math 2'],
+ 'CHEM 227':['Ochem 1','Organic Chem 1'], 'CHEM 228':['Ochem 2','Organic Chem 2']
+}
+const subjects:Record<string,string>={
+ cs:'CSCE',cse:'CSCE',cpsc:'CSCE',compsci:'CSCE',computerscience:'CSCE',computerengineering:'CSCE',
+ ee:'ECEN',ece:'ECEN',elen:'ECEN',electricalengineering:'ECEN',me:'MEEN',mech:'MEEN',mechanicalengineering:'MEEN',
+ bme:'BMEN',biomedicalengineering:'BMEN',chemicalengineering:'CHEN',cheme:'CHEN',civil:'CVEN',civilengineering:'CVEN',
+ aerospace:'AERO',ie:'ISEN',industrialengineering:'ISEN',engineering:'ENGR',engrng:'ENGR',
+ mathematics:'MATH',maths:'MATH',mat:'MATH',physics:'PHYS',phy:'PHYS',chemistry:'CHEM',bio:'BIOL',biology:'BIOL',
+ english:'ENGL',eng:'ENGL',history:'HIST',government:'POLS',gov:'POLS',govt:'POLS',politicalscience:'POLS',
+ psych:'PBSI',psyc:'PBSI',psychology:'PBSI',sociology:'SOCI',soc:'SOCI',stats:'STAT',statistics:'STAT',
+ economics:'ECON',accounting:'ACCT',finance:'FINC',fin:'FINC',management:'MGMT',marketing:'MKTG',
+ philosophy:'PHIL',geography:'GEOG',kinesiology:'KINE',communication:'COMM',spanish:'SPAN'
+}
+const byNumber=new Map<string,string[]>()
+for(const [,code] of (bank[13].slice(1) as Entry[][]).flat().map(formsOf)){
+ const [subject,number]=code.split(' ')
+ if(!byNumber.has(number))byNumber.set(number,[])
+ byNumber.get(number)!.push(subject)
+}
+function courseCorrection(input:string){
+ const parts=/^([a-z]+)([0-9]{3,4})$/.exec(input)
+ if(!parts)return
+ const [,prefix,number]=parts
+ const choices=byNumber.get(number)??[]
+ const target=subjects[prefix]
+ if(target)return choices.includes(target)?target+' '+number:undefined
+ if(prefix.length<3)return
+ const matches=choices.filter(s=>editDist(prefix,s.toLowerCase())===1)
+ if(matches.length===1)return matches[0]+' '+number
+}
+
 
 // Share current housing with the study prompt. Exclude the historical entries after Utay.
 const housing = bank[2]
@@ -2088,6 +2351,10 @@ function norm(s: string, qIdx = -1, stripDescriptors = true): string {
    .replace(/ (?:at |in |@ )?(?:the )?(?:msc|polo(?: road)?(?: garage)?|west campus(?: food hall)?|sbisa|underground|commons|evans(?: library)?|zachry|quad|rec center|southside|northside)$/,'')
   if (venue.test(branchless)) v = branchless
  }
+ if(qIdx===9)v=v.replace(/^(?:men|women)(?: s|s)? /,'').replace(/ (?:men|women)(?: s|s)?$/,'')
+ if(qIdx===12)v=v.replace(/^(?:aggie |tamu )?(?:bus )?(?:route |bus )?(?:number |#)?(?=\d)/,'').replace(/^(?:route|bus) /,'')
+ if(qIdx===10 && !/^(?:pizza|market|the grill|grill)/.test(v))v=v.replace(/^(?:msc|creekside market|creekside|sbisa|northside|underground|west campus food hall|polo road garage) (?=houston|spin|rev |cabo|abu |einstein|copperhead|shake|smoothie|chick|panda|salata)/,'').replace(/ (?:at |in )?(?:the )?(?:msc|creekside market|northside|west campus food hall|polo road garage|underground)$/,'')
+ if(qIdx===13)v=v.replace(/^(?:class|course) /,'').replace(/^([a-z]+) *(\d{3}) (?:section |sec )?\d{3}$/, '$1$2')
  if (!stripDescriptors) return v.replace(/[^a-z0-9]/g, '')
  v = v.replace(prefixes, '')
  // Keep the stadium distinct from the library, including during typo matching.
@@ -2159,6 +2426,13 @@ const lookup = bank.map((row,i) => {
  groups.forEach((group,t)=>group.forEach(entry=>{
   const name=canonical(entry)
   const forms=[...formsOf(entry)]
+  if(i>=7)forms.push(...(extraForms[name]??[]))
+  if(i===13){
+   forms.push(...(courseNicknames[forms[1]]??[]))
+   const title=forms[2]
+   const numbered=title.replace(/\b(III|II|I)$/,v=>String(v.length))
+   if(numbered!==title)forms.push(numbered)
+  }
   if (i===3 || i===8) {
    const last=name.replace(/\s+(jr\.?|sr\.?|ii|iii|iv)$/i,'').split(' ').pop()!
    if (norm(last,i).length>=3 && lastNames.get(norm(last,i))?.size===1) forms.push(last)
@@ -2192,6 +2466,10 @@ export async function POST(req: Request) {
  const {raw,clean,options}=lookup[i]
  const r=raw.get(rawInput) ?? clean.get(inputNorm)
  if (r !== undefined) return Response.json({q:row[0],r})
+ if(i===13 && /\d{3,}$/.test(inputNorm)){
+  const suggestion=courseCorrection(inputNorm)
+  return Response.json({q:row[0],r:-1,...(suggestion?{suggestion}:{})})
+ }
  let bestDist = Infinity
  const closest = new Map<string, string>()
  if (inputNorm.length >= 3 && (i !== 12 || !/^\d+$/.test(inputNorm))) {
@@ -2217,3 +2495,4 @@ export async function POST(req: Request) {
  const suggestion = closest.size === 1 ? closest.values().next().value : undefined
  return Response.json({ q: row[0], r: -1, ...(suggestion ? { suggestion } : {}) })
 }
+

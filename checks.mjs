@@ -138,3 +138,25 @@ test('Every new canonical entry returns its listed rarity',async()=>{
   for(const answer of entries)assert.equal((await guess(i,answer)).r,tier,i+': '+answer)
  }
 })
+
+test('course corrections preserve the exact course number and require confirmation',async()=>{
+ for(const [a,code] of [['cs120','CSCE 120'],['CS 121','CSCE 121'],['comp sci 120','CSCE 120'],['csce-120','CSCE 120'],['ee214','ECEN 214'],['mathh151','MATH 151'],['physics206','PHYS 206'],['csec120','CSCE 120']]){
+  const result=await guess(13,a)
+  const tier=(await guess(13,code)).r
+  assert.ok(tier>=0,code)
+  if(a==='csce-120')assert.equal(result.r,tier)
+  else {assert.equal(result.r,-1);assert.equal(result.suggestion,code,a);assert.equal((await guess(13,result.suggestion)).r,tier)}
+ }
+ for(const a of ['cs999','CSCE 999','120','xyz120'])assert.equal((await guess(13,a)).suggestion,undefined,a)
+})
+test('additional campus aliases and night service',async()=>{
+ for(const [i,a] of [[7,'CSCE'],[8,'QB Marcel Reed'],[9,"Women's swimming"],[10,'MSC Cabo Grill'],[11,'ACM'],[11,'MSC Hospitality'],[12,'Bus Route 01'],[12,'01/04'],[12,'03/05'],[13,'ECEN 248'],[13,'Engineering Mathematics 1']])assert.ok((await guess(i,a)).r>=0,a)
+})
+test('course codes and titles resolve independently',async()=>{
+ const {bank}=await (await GET()).json()
+ for(const [tier,entries] of bank[13].tiers.entries())for(const a of entries){
+  const [code,...words]=a.split(' - ')
+  assert.equal((await guess(13,code.replace(' ','').toLowerCase())).r,tier,code)
+  assert.ok((await guess(13,words.join(' - '))).r>=0,a)
+ }
+})
