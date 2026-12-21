@@ -48,3 +48,25 @@ test('squeezing is accepted as a Junior tradition',async()=>{
   assert.equal(result.suggestion,undefined)
  }
 })
+
+test('short and misspelled guesses require confirmation',async()=>{
+ for(const i of [0,2,6]){
+  assert.equal((await guess(i,'mosh')).suggestion,'Mosher Hall')
+ }
+ assert.equal((await guess(6,'mosher hal study room')).suggestion,'Mosher Hall')
+})
+test('study locations',async()=>{
+ for(const a of ['Mosher Hall study room','study room in Mosher Hall','Mosher study lounge','Dunn Hall study room','Keathley Hall','Panda','Chick fil a','Polo gym','Polo Road Rec','Southside Rec','Student Rec','PEAP','Penberthy','Omar Smith']){
+  assert.equal((await guess(6,a)).r,3,a)
+ }
+})
+
+test('current housing and dining locations are valid for studying',async()=>{
+ const {bank}=await (await GET()).json()
+ const halls=bank[2].tiers.flat()
+ const current=[...halls.slice(0,halls.indexOf('Utay Hall')+1),'Keathley Hall']
+ assert.ok(current.length >= 40)
+ for(const a of [...current,...current.map(h=>h+' study room'),...['Panda Express at Polo','Chick-fil-A at MSC','West Campus Chickfila','Houston Street Subs','Shake Smart','Smoothie King','Salata','1876 Burgers','Cabo Grill','Abu Omar','Spin N Stone Pasta','Einstein Bros Bagels','Copperhead Jacks','Revs American Grill','Pizza @ Underground','The Grill at Creekside','Starbucks','Creekside Market','Sbisa Dining Hall','Duncan Dining Hall','The Commons Dining Hall']]){
+  assert.ok((await guess(6,a)).r>=0,a)
+ }
+})

@@ -123,8 +123,8 @@ const bank: Array<[string, Entry[], Entry[], Entry[], Entry[], [Entry]]> = [
    ['Coolidge Football Center'],
    ['Aggie Softball Complex', 'Davis Diamond'],
    ['Rec Pool', 'Student Rec Natatorium', 'Natatorium'],
-   ['Southside Rec Center'],
-   ['Polo Road Rec Center'],
+   ['Southside Rec Center','Southside Gym','South Rec'],
+   ['Polo Road Rec Center','Polo Gym','Polo Road Gym','Polo Rec'],
    ['PEAP Building', 'PEAP'],
    ['Buzbee Leadership Learning Center', 'Buzbee'],
    ['Plank Leadership Learning Center'],
@@ -733,8 +733,8 @@ const bank: Array<[string, Entry[], Entry[], Entry[], Entry[], [Entry]]> = [
   [
    ['The Commons', 'Commons'],
    ['West Campus Library', 'WCL'],
-   ['Starbucks', 'Quadbucks'],
-   ['Dorm', 'My Dorm', 'My Room', 'Residence Hall'],
+   ['Starbucks', 'Quadbucks','Starbucks Coffee','Evans Starbucks','Zachry Starbucks','Starbucks at Evans','Starbucks at Zachry','Quad Starbucks','Starbucks at the Quad'],
+   ['Dorm', 'My Dorm', 'My Room', 'Residence Hall','Dorm Room','Dorms','Dormitory','My Dorm Room'],
    ['Evans Annex', 'Annex', 'Library Annex'],
    ['MSC Flag Room', 'Flag Room'],
    ['Wehner Building', 'Wehner', 'Mays']
@@ -802,7 +802,33 @@ const bank: Array<[string, Entry[], Entry[], Entry[], Entry[], [Entry]]> = [
    ['Thompson Hall', 'Thompson'],
    ['Coke Building', 'Coke'],
    ['Polo Road Garage', 'Polo'],
-   ['Student Recreation Center', 'Rec Center', 'Rec'],
+   ['Student Recreation Center', 'Student Rec Center', 'Rec Center', 'Rec', 'Main Rec', 'Main Gym', 'Student Rec', 'Student Gym', 'Rec Sports', 'Big Rec', 'SRC'],
+   ['Polo Road Rec Center','Polo Gym','Polo Road Gym','Polo Rec','Polo Rd Rec','Polo Road Recreation Center','Polo Recreation Center','PRRC'],
+   ['Southside Rec Center','Southside Gym','South Rec','Southside Recreation Center','South Gym','SSRC'],
+   ['Penberthy Rec Sports Complex','Penberthy','Penberthy Fields','Penberthy Rec'],
+   ['Physical Education Activity Program Building','PEAP'],
+   ['Omar Smith Instructional Tennis Center','Omar Smith','Omar Smith Tennis Center','Tennis Center'],
+   ['Chick-fil-A','Chic Fil A','Chik Fil A','CFA','Chickfila MSC','MSC Chickfila','Sbisa Chickfila','Chickfila Underground','Southside Chickfila'],
+   ['Panda Express','Panda','Panda MSC','MSC Panda','Panda at Polo','Polo Panda','Panda Express MSC','Panda Express Polo'],
+   ['Smoothie King','Smoothie King Underground'],
+   ['Houston Street Subs','Houston St Subs','Houston Street','HSS'],
+   ['Pizza at Underground','Pizza @ Underground','Underground Pizza'],
+   ['Einstein Bros Bagels','Einstein Bros','Einsteins','Einstein','Einstein Bagels'],
+   ['1876 Burgers','1876','1876 Burger'],
+   ["Copperhead Jack's",'Copperhead','Copperhead Jack'],
+   ["Rev's American Grill",'Revs','Revs Grill'],
+   ["Spin N Stone Pizza",'Spin N Stone','Spin and Stone','Spin N Stone Pasta'],
+   ['Cabo Grill','Cabo'],['Abu Omar Halal','Abu Omar'],'Shake Smart','Salata',
+   ['Creekside Market','Creekside','The Grill at Creekside','Creekside Grill'],
+   ['West Campus Food Hall','West Campus Food Court','WCFH'],
+   ['MSC Food Court','MSC Underground','MSC Basement','Lower Level MSC','MSC Lower Level'],
+   ['Underground Food Court','Underground','Sbisa Underground','UGFC'],
+   ['Commons Dining Hall','Southside Commons','Commons Dining'],
+   ['Aggie Express','Aggie Express Commons','Aggie Express Hullabaloo','AgEx','Aggie Express Pavilion'],
+   ['Market at Polo Road Garage','Polo Market'],'Market at Lamar St',
+   ['Reynolds and Reynolds Cafe','Reynolds Cafe'],['The 41st Club','41st Club'],
+   ['Vet Med Cafe','Veterinary Medicine Cafe'],'Whoop Coop','Chick N Grill',
+   ['ILCB Food Truck','ILCB Food Trucks'],['Food Trucks','Food Truck'],['The Junction Market and Cafe','Junction Market','Junction Cafe'],'Brazos Proper Texas Kitchen','The Backyard','Block T Bar and Grill',
    ['Reed Arena'],
    ['Buzbee Leadership Learning Center', 'Buzbee'],
    ['Plank Leadership Learning Center', 'Plank'],
@@ -822,6 +848,13 @@ const bank: Array<[string, Entry[], Entry[], Entry[], Entry[], [Entry]]> = [
  ]
 ]
 
+// Share current housing with the study prompt. Exclude the historical entries after Utay.
+const housing = bank[2]
+const activeSenior = housing[4].slice(0, housing[4].findIndex(e => canonical(e) === 'Utay Hall') + 1)
+for (const entry of [...housing[1], ...housing[2], ...housing[3], ...activeSenior, ...housing[5]]) {
+ if (!['The Commons','Hullabaloo Hall','White Creek Apartments'].includes(canonical(entry))) bank[6][4].push(entry)
+}
+
 const prefixes = /^(the|texas a ?m|texas a and m|tamu|aggie|historic|old)\s+/
 const commonSuffixes = /\s+(hall|building|bldg|center|complex|library|memorial|tower|field|arena|stadium|pavilion|chapel|plaza|garage|commons|apartments|dorm|practice|park|room)$/
 const engSuffixes = /\s+(engineering|technology|science|sciences|department|major|program)$/
@@ -837,6 +870,19 @@ function norm(s: string, qIdx = -1, stripDescriptors = true): string {
   .replace(/['’`+.,()/-]+/g, ' ')
   .replace(/\s+/g, ' ')
   .trim()
+ if (qIdx === 6) {
+  v = v.replace(/^(?:in |at )?(?:the )?(?:study rooms?|study lounges?|study areas?) (?:in|at|of) /, '')
+       .replace(/^(?:in|at) /, '')
+       .replace(/\s+(?:(?:group|private|quiet|floor) )?(?:study|studying) ?(?:rooms?|lounges?|spaces?|areas?|halls?|spots?)$/, '')
+       .replace(/\s+(?:dorm rooms?|lounges?|common rooms?)$/, '')
+ }
+ if (qIdx === 6) {
+  // Allow branch names on either side of a restaurant name.
+  const venue = /^(?:chick ?fil ?a|cfa|panda(?: express)?|starbucks|shake smart|smoothie king|houston (?:street|st) subs|copperhead jack s|salata|spin n stone pizza|aggie express)$/
+  const branchless = v.replace(/^(?:the )?(?:msc|polo(?: road)?(?: garage)?|west campus(?: food hall)?|sbisa|underground|commons|evans|zachry|quad|rec center|southside|northside) /,'')
+   .replace(/ (?:at |in |@ )?(?:the )?(?:msc|polo(?: road)?(?: garage)?|west campus(?: food hall)?|sbisa|underground|commons|evans(?: library)?|zachry|quad|rec center|southside|northside)$/,'')
+  if (venue.test(branchless)) v = branchless
+ }
  if (!stripDescriptors) return v.replace(/[^a-z0-9]/g, '')
  v = v.replace(prefixes, '')
  const suf =
@@ -861,7 +907,7 @@ function norm(s: string, qIdx = -1, stripDescriptors = true): string {
 
 function editDist(a: string, b: string): number {
  const m = a.length, n = b.length
- if (Math.abs(m - n) > 2) return 3
+ if (Math.abs(m - n) > 4) return 5
  const dp = Array.from({ length: m + 1 }, () => new Array<number>(n + 1).fill(0))
  for (let i = 0; i <= m; i++) dp[i][0] = i
  for (let j = 0; j <= n; j++) dp[0][j] = j
@@ -899,32 +945,39 @@ export async function POST(req: Request) {
  const row = bank[i]
  if (!Number.isInteger(i) || !row) return Response.json({}, { status: 400 })
  const inputNorm = typeof a === 'string' ? norm(a, i) : ''
- if (!inputNorm) return Response.json({ q: row[0], r: -1 })
+ if (!inputNorm || inputNorm.length > 100) return Response.json({ q: row[0], r: -1 })
  const groups = row.slice(1) as Entry[][]
  const rawInput = norm(a!, i, false)
  // Pass 1: exact normalized match across all tiers (prevents fuzzy match stealing an exact match in a lower/higher tier)
- let r = groups.findIndex((group) =>
+ const exact = groups.findIndex(group => group.some(entry => formsOf(entry).some(f => norm(f,i,false) === rawInput)))
+ if (exact >= 0) return Response.json({ q: row[0], r: exact })
+ const r = groups.findIndex((group) =>
   group.some((entry) => formsOf(entry).some((f) => norm(f, i) === inputNorm))
  )
  if (r >= 0) return Response.json({ q: row[0], r })
  // Only suggest a unique closest answer. Exact aliases always win.
- let bestDist = 3
+ let bestDist = Infinity
  const closest = new Map<string, string>()
  if (inputNorm.length >= 3) {
   for (let t = 0; t < groups.length; t++) {
    for (const entry of groups[t]) {
     for (const f of formsOf(entry)) {
      for (const [input, target] of [[inputNorm, norm(f, i)], [rawInput, norm(f, i, false)]]) {
-      const maxDist = target.length <= 3 ? 0 : target.length <= 7 ? 1 : 2
-      if (!maxDist || Math.abs(input.length - target.length) > maxDist) continue
-      const d = editDist(input, target)
+      const early = i <= 2
+      const len = Math.min(input.length,target.length)
+      if (target.length < 4 || len < 3) continue
+      const maxDist = len >= 15 ? 4 : len >= (early ? 8 : 9) ? 3 : len >= (early ? 5 : 6) ? 2 : 1
+      // Prefer distinctive unfinished names over unrelated spelling neighbors.
+      const prefix = len >= (early || i === 6 ? 4 : 5) && target.startsWith(input) && target.length <= 2 * len
+      if (!prefix && Math.abs(input.length - target.length) > maxDist) continue
+      const d = prefix ? 0.5 : editDist(input, target)
       if (d > maxDist || d > bestDist) continue
       if (d < bestDist) {
        closest.clear()
        bestDist = d
       }
       const name = canonical(entry)
-      closest.set(t + ':' + norm(name, i), name)
+      closest.set(t + ':' + norm(name, i, false), name)
      }
     }
    }
