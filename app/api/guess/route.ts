@@ -226,6 +226,7 @@ const bank: Array<[string, Entry[], Entry[], Entry[], Entry[], [Entry]]> = [
    ['Parsons Mounted Cavalry', 'PMC', 'Horseman'],
    ['Aggie Wildcat', 'Wildcat'],
    ['Hump It'],
+   ['Squeezing', 'Squeeze', 'Squeeze Ags', 'Squeeze Aggies', 'Squeezing Ags'],
    ['Standing at Kyle Field', 'Standing All Game'],
    ['Kissing After a Touchdown', 'Kiss Your Date'],
    ['Walking on the Grass', 'Dont Walk on the Grass', 'No Grass at MSC'],

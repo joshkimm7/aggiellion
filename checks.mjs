@@ -40,3 +40,11 @@ test('ambiguous engineering abbreviations are not guessed',async()=>{
  assert.equal(result.r,-1)
  assert.equal(result.suggestion,undefined)
 })
+
+test('squeezing is accepted as a Junior tradition',async()=>{
+ for(const a of ['Squeezing','Squeeze','Squeeze Ags','Squeezing Ags']){
+  const result=await guess(1,a)
+  assert.equal(result.r,2)
+  assert.equal(result.suggestion,undefined)
+ }
+})

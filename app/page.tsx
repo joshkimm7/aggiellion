@@ -208,15 +208,15 @@ useEffect(()=>{
  return ()=>clearInterval(timer)
 },[mode,panel])
 
-async function submit(corrected?:string){
+async function submit(){
  const typed=input.current?.value.trim()
- const value=corrected??(suggestion&&suggestion.guess===typed?suggestion.answer:typed)
+ const value=suggestion&&suggestion.guess===typed?suggestion.answer:typed
  if(!value||lock.current||panel!=='none')return
  setSuggestion(null);F('')
  const id=++version.current
  try{let {r,suggestion:proposed}=await check(runs.length,value);if(id!==version.current)return
  if((pausedLeft.current??(deadline.current-Date.now()))<=0)finish(-1)
- else if(proposed&&r<0){setSuggestion({guess:typed??value,answer:proposed});F('')}
+ else if(proposed&&r<0){setSuggestion({guess:typed??value,answer:proposed});F('');input.current?.focus()}
  else if(r<0){playTone(240,.09,0,'triangle',.03);F('No match. Try another answer.');input.current?.select()}else finish(r,value)}
  catch{if(id===version.current)F('Connection lost. Try again.')}
 }
@@ -303,7 +303,7 @@ return <main className={night?'night':'day'}>
 <div className="dots">{Array.from({length:7},(_,i)=><i key={i} style={{background:i<runs.length?colors[runs[i]]||'#7a627a':'transparent',borderColor:i===runs.length?'white':'#ffffff44'}}/>)}</div>
 {mode==='play'?<>
 <article className="prompt"><small>Question {runs.length+1}/7</small><h2 className="question">{q}</h2><span>Rarer answers fly higher</span></article>
-<form onSubmit={e=>{e.preventDefault();submit()}}><div className="info"><b>{Math.ceil(time)}s</b><span role="status">{tip}</span><button type="button" onClick={()=>finish(-1,'Skipped')}>Skip ›</button></div><div className="line"><div style={{width:time/25*100+'%',background:time<4?'#ff647b':'#ffcc63'}}/></div>{suggestion&&<div className="typoSuggestion" role="status"><span>Did you mean <strong>{suggestion.answer}</strong>?</span><div><button type="button" onClick={()=>submit(suggestion.answer)}>Yes, use answer</button><button type="button" onClick={()=>{setSuggestion(null);input.current?.focus();input.current?.select()}}>Edit</button></div></div>}<div className="entry"><input ref={input} onChange={()=>{version.current++;setSuggestion(null);F('')}} autoCorrect="off" spellCheck={false} maxLength={100} autoComplete="off" placeholder="Type your answer" aria-label="Answer"/><button>Fly ↑</button></div></form></>:mode==='score'?<div className="scoreOverlay" role="status">
+<form onSubmit={e=>{e.preventDefault();submit()}}><div className="info"><b>{Math.ceil(time)}s</b><span role="status">{tip}</span><button type="button" onClick={()=>finish(-1,'Skipped')}>Skip ›</button></div><div className="line"><div style={{width:time/25*100+'%',background:time<4?'#ff647b':'#ffcc63'}}/></div>{suggestion&&<div className="typoSuggestion" role="status">Did you mean <strong>{suggestion.answer}</strong>? Press Enter to accept.</div>}<div className="entry"><input ref={input} onChange={()=>{version.current++;setSuggestion(null);F('')}} autoCorrect="off" spellCheck={false} maxLength={100} autoComplete="off" placeholder="Type your answer" aria-label="Answer"/><button>Fly ↑</button></div></form></>:mode==='score'?<div className="scoreOverlay" role="status">
  <div className="scoreCenter">
   <TierBadge tier={last} color={colors[last]||'#cfa4b0'}/>
   <small className="scoreRound">QUESTION {runs.length}/7</small>

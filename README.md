@@ -6,4 +6,4 @@ Use Node.js 24 or newer. Run `npm install`, `npm test`, `npm run build`, then `n
 
 The game stores the best height and sky preference in the browser. The seven sample questions are fixed. Edit app/api/guess/route.ts to change questions and aliases. This repository is public, so keep future unreleased answers in private storage.
 
-Close misspellings prompt a “Did you mean?” confirmation on submission. Exact answers and aliases are accepted immediately. The round timer continues while the suggestion is open.
+Close misspellings show a “Did you mean?” message above the answer field on submission. Press Enter again to confirm, or type to edit the guess. Exact answers and aliases are accepted immediately. The round timer continues while the suggestion is visible.

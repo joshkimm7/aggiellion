@@ -139,8 +139,5 @@ nav{flex-wrap:wrap;justify-content:flex-end}
 .bankEmpty{padding:12px;font-family:AggieArcade,system-ui;font-size:12px;color:#b8a4ae}
 
 /* Submit-time correction, displayed above the existing answer field. */
-.typoSuggestion{display:grid;gap:8px;text-align:left;margin:0 0 10px;padding:10px 12px;border:1px solid #ffda84;background:#2b0719;font-family:AggieArcade,system-ui;font-size:14px;color:#fff8ed;overflow-wrap:anywhere}
-.typoSuggestion strong{font-family:inherit;font-size:inherit;color:#ffda84}
-.typoSuggestion>div{display:flex;flex-wrap:wrap;gap:8px}
-.typoSuggestion button{border:1px solid #ffda84;border-radius:0;padding:7px 11px;font:inherit;background:#ffda84;color:#450016}
-.typoSuggestion button+button{background:transparent;color:#fff8ed;border-color:#ffffff50}
+.typoSuggestion{margin:0 0 8px;text-align:left;font:400 13px/1.4 AggieArcade,system-ui;color:#ffda84;overflow-wrap:anywhere}
+.typoSuggestion strong{font-family:inherit;font-size:inherit;letter-spacing:inherit;color:inherit}
