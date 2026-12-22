@@ -1,4 +1,5 @@
 import { day2Bank } from './day2.ts'
+import { day3Bank } from './day3.ts'
 type Entry = string | [string, ...string[]]
 
 const bank: Array<[string, Entry[], Entry[], Entry[], Entry[], [Entry]]> = [
@@ -2051,7 +2052,7 @@ const bank: Array<[string, Entry[], Entry[], Entry[], Entry[], [Entry]]> = [
  ]
 ]
 
-bank.push(...day2Bank)
+bank.push(...day2Bank, ...day3Bank)
 // Additional undergraduate catalog and Get Involved entries for flight 2.
 const additionalCourses: [string,string][] = [
  ["MARR 102", "Engine Room Resource Management and Dynamics"],
@@ -2355,7 +2356,17 @@ function norm(s: string, qIdx = -1, stripDescriptors = true): string {
  if(qIdx===12)v=v.replace(/^(?:aggie |tamu )?(?:bus )?(?:route |bus )?(?:number |#)?(?=\d)/,'').replace(/^(?:route|bus) /,'')
  if(qIdx===10 && !/^(?:pizza|market|the grill|grill)/.test(v))v=v.replace(/^(?:msc|creekside market|creekside|sbisa|northside|underground|west campus food hall|polo road garage) (?=houston|spin|rev |cabo|abu |einstein|copperhead|shake|smoothie|chick|panda|salata)/,'').replace(/ (?:at |in )?(?:the )?(?:msc|creekside market|northside|west campus food hall|polo road garage|underground)$/,'')
  if(qIdx===13)v=v.replace(/^(?:class|course) /,'').replace(/^([a-z]+) *(\d{3}) (?:section |sec )?\d{3}$/, '$1$2')
+ // Daily 3: normalize titles, sports formats, property and business descriptors.
+ if(qIdx===14||qIdx===15)v=v.replace(/^(?:(?:doctor|dr|professor|prof|general|gen|colonel|col|honorable|hon) )+/,'').replace(/ (?:ph d|phd|md|m d)$/,'')
+ if(qIdx===17)v=v.replace(/^(?:tamu |aggie )?(?:intramural |im )/,'').replace(/^(?:men|women|coed|co ed)(?: s)? /,'').replace(/ (?:men s|women s|coed|co ed|tournament|league)$/,'')
+ if(qIdx===18||qIdx===20)v=v.replace(/^(?:the )?(?:college station|bryan|bcs) /,'').replace(/ (?:in |at )?(?:college station|bryan college station|bryan|bcs|tx|texas)$/,'')
  if (!stripDescriptors) return v.replace(/[^a-z0-9]/g, '')
+ if(qIdx===14||qIdx===15)return v.replace(nameSuffixes,'').replace(/[^a-z0-9]/g,'')
+ if(qIdx===16)return v.replace(/[^a-z0-9]/g,'')
+ if(qIdx===17)return v.replace(/[^a-z0-9]/g,'')
+ if(qIdx===18)return v.replace(/^the /,'').replace(/ (?:at northgate|of college station|apartments?|apts?|apartment homes|townhomes?|housing|complex)$/,'').replace(/[^a-z0-9]/g,'')
+ if(qIdx===19)return v.replace(/^(?:the )/,'').replace(/ (?:incorporated|inc|corporation|corp|limited|ltd|llc|llp|lp|pllc|company|co)$/,'').replace(/[^a-z0-9]/g,'')
+ if(qIdx===20)return v.replace(/^the /,'').replace(/ (?:restaurant|restaurants|drive in|grill|subs|pizza|chicken fingers|burger bar)$/,'').replace(/[^a-z0-9]/g,'')
  v = v.replace(prefixes, '')
  // Keep the stadium distinct from the library, including during typo matching.
  if (qIdx === 0 && /stadium$/.test(v) && /cush/.test(v)) return v.replace(/[^a-z0-9]/g,'')
@@ -2416,7 +2427,7 @@ const lookup = bank.map((row,i) => {
  const options: Array<{t:number,name:string,plain:string,full:string}> = []
  const lastNames = new Map<string,Set<string>>()
  const groups = row.slice(1) as Entry[][]
- if (i === 3 || i === 8) for (const entry of groups.flat()) {
+ if (i === 3 || i === 8 || i === 14 || i === 15) for (const entry of groups.flat()) {
   const name = canonical(entry)
   const last = name.replace(/\s+(jr\.?|sr\.?|ii|iii|iv)$/i,'').split(' ').pop()!
   const key = norm(last,i)
@@ -2424,9 +2435,12 @@ const lookup = bank.map((row,i) => {
   lastNames.get(key)!.add(norm(name,i))
  }
  groups.forEach((group,t)=>group.forEach(entry=>{
+  if(i>=14)raw.set(norm(canonical(entry),i,false),t)
+ }))
+ groups.forEach((group,t)=>group.forEach(entry=>{
   const name=canonical(entry)
   const forms=[...formsOf(entry)]
-  if(i>=7)forms.push(...(extraForms[name]??[]))
+  if(i>=7&&i<=13)forms.push(...(extraForms[name]??[]))
   if(i===13){
    forms.push(...(courseNicknames[forms[1]]??[]))
    const title=forms[2]
@@ -2436,6 +2450,22 @@ const lookup = bank.map((row,i) => {
   if (i===3 || i===8) {
    const last=name.replace(/\s+(jr\.?|sr\.?|ii|iii|iv)$/i,'').split(' ').pop()!
    if (norm(last,i).length>=3 && lastNames.get(norm(last,i))?.size===1) forms.push(last)
+  }
+  if(i===14||i===15){
+   const parts=name.replace(/,?\s+(jr\.?|sr\.?|ii|iii|iv)$/i,'').trim().split(/\s+/)
+   if(parts.length>=2){
+    const last=parts.at(-1)!
+    if(norm(last,i).length>=3)forms.push(last)
+    forms.push(parts[0]+' '+last)
+    if(parts.length>=3)forms.push(parts[0].replace(/\./g,'')+' '+last)
+    if(parts[0].length>=2)forms.push(parts[0][0]+' '+last)
+    const nick=name.match(/["“]([^"”]+)["”]/)
+    if(nick)forms.push(nick[1]+' '+last)
+   }
+  }
+  if(i===19){
+   const short=name.match(/\(([^)]+)\)$/)
+   if(short){forms.push(short[1],name.replace(/\s*\([^)]*\)$/,''))}
   }
   for (const f of forms) {
    const plain=norm(f,i),full=norm(f,i,false)
@@ -2478,7 +2508,7 @@ export async function POST(req: Request) {
  if (inputNorm.length >= 3 && (i !== 12 || !/^\d+$/.test(inputNorm))) {
   for (const {t,name,plain,full} of options) {
      for (const [input, target] of [[inputNorm,plain],[rawInput,full]]) {
-      const early = i <= 2 || (i >= 7 && i <= 10)
+      const early = i <= 2 || (i >= 7 && i <= 10) || i >= 14
       const len = Math.min(input.length,target.length)
       if (target.length < 4 || len < 3) continue
       const maxDist = len >= 15 ? 4 : len >= (early ? 8 : 9) ? 3 : len >= (early ? 5 : 6) ? 2 : 1

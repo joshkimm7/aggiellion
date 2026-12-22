@@ -7,7 +7,7 @@ for(const [i,a,r] of [[0,'MSC',0],[0,'Zach',1],[0,'Evans',2],[0,'Blocker',3],[0,
 }
 test('reveille tier has exactly one answer per question',async()=>{
  const data=await(await GET()).json()
- assert.equal(data.bank.length,14)
+ assert.equal(data.bank.length,21)
  for(const item of data.bank)assert.equal(item.tiers[4].length,1)
 })
 
@@ -134,7 +134,7 @@ test('Day two accepts official answers and aliases',async()=>{
 })
 test('Every new canonical entry returns its listed rarity',async()=>{
  const {bank}=await (await GET()).json()
- for(let i=7;i<=13;i++)for(const [tier,entries] of bank[i].tiers.entries()){
+ for(let i=7;i<=20;i++)for(const [tier,entries] of bank[i].tiers.entries()){
   for(const answer of entries)assert.equal((await guess(i,answer)).r,tier,i+': '+answer)
  }
 })
@@ -284,4 +284,24 @@ test('December 21 game and all seven questions appear with no recorded activity'
  assert.match(active,/made up building/)
  assert.match(active,/<td>1<\/td><td>0 \(0.0%\)<\/td><td>1<\/td><td>0<\/td>/)
  assert.match(active,/<td>1<\/td><td>1<\/td><td>0<\/td><td>—<\/td>/)
+})
+
+
+test('December 23 uses a new seven-question set',()=>{
+ assert.deepEqual(questionsFor(3),[14,15,16,17,18,19,20])
+ assert.equal(getDailyInfo(new Date('2026-12-23T05:59:59Z')).dayNum,2)
+ assert.equal(getDailyInfo(new Date('2026-12-23T06:00:00Z')).dayNum,3)
+})
+test('Day 3 accepts abbreviations, titles and canonical short names',async()=>{
+ for(const [i,a] of [[14,'Dr Erukhimova'],[14,'Dawson Nodurft'],[14,'Dr Robert Balog'],[15,'Johnny Football'],[15,'Manziel'],[16,'TAMU'],[16,'Ole Miss'],[16,'Vandy'],[17,'coed volleyball'],[17,'ping pong'],[18,'Northpoint Crossing apartments'],[18,'Park West'],[19,'TI'],[19,'RTX'],[19,'Dashiell'],[20,'CFA'],[20,'Canes'],[20,'Chick fil a College Station']]){
+  assert.ok((await guess(i,a)).r>=0,a)
+ }
+})
+test('Day 3 suggests distinctive misspellings, with confirmation',async()=>{
+ for(const [i,a] of [[14,'Tatiana Erukimova'],[15,'Johnny Manzel'],[16,'Vanderbllt'],[17,'Pickelball'],[18,'Northpint Crossing'],[19,'Texas Instrumnts'],[20,'Whatabuger']]){
+  const result=await guess(i,a)
+  assert.equal(result.r,-1,a)
+  assert.ok(result.suggestion,a)
+  assert.ok((await guess(i,result.suggestion)).r>=0,a)
+ }
 })
