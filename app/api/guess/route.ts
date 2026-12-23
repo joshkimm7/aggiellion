@@ -2474,8 +2474,79 @@ const lookup = bank.map((row,i) => {
    options.push({t,name,plain,full})
   }
  }))
- return {raw,clean,options}
+ // The university-wide faculty catalog needs a compact typo index: avoid
+ // repeating identical raw/clean forms and computing a full matrix per name.
+ const facultyOptions = i===14 ? [...new Map(options.flatMap(o=>[o.plain,o.full].map(target=>{
+  const key=o.t+':'+norm(o.name,i,false)
+  return [key+':'+target,{target,key,name:o.name,mask:letterMask(target)}] as const
+ }))).values()] : []
+ return {raw,clean,options,facultyOptions}
 })
+
+// A letter-presence difference is a safe lower bound: a single edit can
+// change at most two distinct letters. A transposition changes none.
+function letterMask(s:string):number {
+ let mask=0
+ for(let j=0;j<s.length;j++)mask|=1<<(s.charCodeAt(j)%32)
+ return mask
+}
+function bitCount(n:number):number {
+ n=n>>>0
+ n=n-((n>>>1)&0x55555555)
+ n=(n&0x33333333)+((n>>>2)&0x33333333)
+ return (((n+(n>>>4))&0x0f0f0f0f)*0x01010101)>>>24
+}
+function boundedDistance(a:string,b:string,cap:number,rows:Int16Array[]):number{
+ const n=b.length,m=a.length,inf=cap+1
+ if(Math.abs(m-n)>cap)return inf
+ let [older,prev,cur]=rows
+ for(let j=0;j<=Math.min(n,cap);j++)prev[j]=j
+ if(n>cap)prev[cap+1]=inf
+ for(let i=1;i<=m;i++){
+  const lo=Math.max(1,i-cap),hi=Math.min(n,i+cap)
+  cur[lo-1]=lo===1?i:inf
+  if(hi<n)cur[hi+1]=inf
+  let min=cur[lo-1]
+  const ac=a.charCodeAt(i-1)
+  for(let j=lo;j<=hi;j++){
+   const bc=b.charCodeAt(j-1)
+   let v=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(ac===bc?0:1))
+   if(i>1&&j>1&&ac===b.charCodeAt(j-2)&&a.charCodeAt(i-2)===bc)v=Math.min(v,older[j-2]+1)
+   cur[j]=v
+   if(v<min)min=v
+  }
+  if(min>cap)return inf
+  const temp=older;older=prev;prev=cur;cur=temp
+ }
+ return prev[n]
+}
+function facultySuggestion(input:string,rawInput:string):string|undefined{
+ const options=lookup[14].facultyOptions
+ const inputs=[...new Set([input,rawInput])]
+ const closest=new Map<string,string>()
+ let best=Infinity
+ // Prefix suggestions are preferred, just as for the other questions.
+ for(const q of inputs)if(q.length>=4)for(const o of options){
+  if(o.target.length>=4&&o.target.length<=q.length*2&&o.target.startsWith(q))closest.set(o.key,o.name)
+ }
+ if(closest.size)return closest.size===1?closest.values().next().value:undefined
+ const rows=Array.from({length:3},()=>new Int16Array(110))
+ for(const q of inputs){
+  const mask=letterMask(q)
+  for(const o of options){
+   const len=Math.min(q.length,o.target.length)
+   if(len<3||o.target.length<4||o.target.length>=110)continue
+   const max=len>=15?4:len>=8?3:len>=5?2:1
+   const cap=Math.min(max,best)
+   if(Math.abs(q.length-o.target.length)>cap||bitCount(mask^o.mask)>2*cap)continue
+   const d=boundedDistance(q,o.target,cap,rows)
+   if(d>cap)continue
+   if(d<best){best=d;closest.clear()}
+   closest.set(o.key,o.name)
+  }
+ }
+ return closest.size===1?closest.values().next().value:undefined
+}
 
 // Admin question catalog without exposing future answer banks.
 export function questionTitle(i:number):string { return bank[i]?.[0]??'Unknown question' }
@@ -2501,6 +2572,10 @@ export async function POST(req: Request) {
  if (r !== undefined) return Response.json({q:row[0],r})
  if(i===13 && /\d{3,}$/.test(inputNorm)){
   const suggestion=courseCorrection(inputNorm)
+  return Response.json({q:row[0],r:-1,...(suggestion?{suggestion}:{})})
+ }
+ if(i===14){
+  const suggestion=inputNorm.length>=3?facultySuggestion(inputNorm,rawInput):undefined
   return Response.json({q:row[0],r:-1,...(suggestion?{suggestion}:{})})
  }
  let bestDist = Infinity

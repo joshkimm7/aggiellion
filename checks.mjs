@@ -305,3 +305,25 @@ test('Day 3 suggests distinctive misspellings, with confirmation',async()=>{
   assert.ok((await guess(i,result.suggestion)).r>=0,a)
  }
 })
+
+test('reported missing answers are accepted with intended rarity and aliases',async()=>{
+ for(const [i,r,answers] of [
+  [14,3,['Rusty Hatchell','Dr. Hatchell','Rusty E Hatchell','Hatchell, Rusty']],
+  [19,3,['lcra','Lower Colorado River Authority']],
+  [19,1,['ibm','International Business Machines']],
+  [19,2,['tsmc','TSMC Arizona','Taiwan Semiconductor Manufacturing Company']]
+ ])for(const a of answers)assert.equal((await guess(i,a)).r,r,a)
+})
+test('expanded faculty roster and fair lists accept additional verified answers',async()=>{
+ const {bank}=await(await GET()).json()
+ assert.ok(bank[14].tiers.flat().length>=4300)
+ assert.ok(bank[19].tiers.flat().length>=480)
+ for(const [i,a] of [[14,'Sandra Acosta'],[14,'David W Bapst'],[14,'Aburto Guerrero, Felipe Andres'],[14,'Dr. Aburto Guerrero'],[14,'James Abbey'],[19,'Micron'],[19,'Qorvo'],[19,'Applied Materials'],[19,'CITGO'],[19,'Crown Castle'],[19,'DPR Construction'],[19,'Diamondback Energy'],[19,'Wisenbaker Builder Services Inc']])assert.ok((await guess(i,a)).r>=0,a)
+ for(const [i,a] of [[14,'Rusty Hatchel'],[14,'Sandra Acosta'+'t'],[19,'Taiwan Semiconductr']]){
+  const result=await guess(i,a)
+  assert.equal(result.r,-1,a);assert.ok(result.suggestion,a)
+  assert.ok((await guess(i,result.suggestion)).r>=0,a)
+ }
+ assert.equal((await guess(14,'qzxxyz')).r,-1)
+ assert.equal((await guess(14,'qzxxyz')).suggestion,undefined)
+})
