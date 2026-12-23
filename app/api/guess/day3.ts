@@ -60,7 +60,7 @@ export const day3Bank: Question[] = [
    ["Paul Lindahl", "Paul A Lindahl", "Lindahl, Paul A", "Lindahl, Paul"],
    ["Lin Zhu", "Zhu, Lin"],
    ["Arthur Laganowsky", "Arthur D Laganowsky", "Laganowsky, Arthur D", "Laganowsky, Arthur"],
-   ["Joung Kim", "Joung Dong Kim", "Kim, Joung Dong", "Kim, Joung", "Joung D Kim"],
+   ["JoungDong Kim", "JD Kim", "J.D. Kim", "J D Kim", "Jung Dong Kim", "Jungdong Kim", "Joung Kim", "Joung Dong Kim", "Kim, Joung Dong", "Kim, Joung", "Joung D Kim", "Jung D Kim", "Kim, JD"],
    ["Constantin Onica", "Onica, Constantin"],
    ["Lesley Wright", "Lesley M Wright", "Wright, Lesley M", "Wright, Lesley"],
    ["Annie McGowan", "Annie L McGowan", "McGowan, Annie L", "McGowan, Annie"],

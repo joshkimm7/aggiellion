@@ -2421,11 +2421,23 @@ function formsOf(entry: Entry): string[] {
  return Array.isArray(entry) ? entry : [entry]
 }
 
+// Track unique aliases separately from the rarity lookup: professors should
+// be displayed by their full canonical name, not the abbreviation entered.
+type FacultyMatch = {name:string,t:number}
+type FacultyIndex = Map<string,FacultyMatch|null>
+function indexFaculty(index:FacultyIndex,key:string,match:FacultyMatch){
+ if(!key)return
+ if(!index.has(key))index.set(key,match)
+ else if(index.get(key)?.name!==match.name)index.set(key,null)
+}
+
 // Index once so the expanded football bank does not need re-normalizing per guess.
 const lookup = bank.map((row,i) => {
  const raw = new Map<string,number>(), clean = new Map<string,number>()
  const options: Array<{t:number,name:string,plain:string,full:string}> = []
  const lastNames = new Map<string,Set<string>>()
+ const facultyCanonical = new Map<string,FacultyMatch>()
+ const facultyExplicit:FacultyIndex = new Map(), facultyAliases:FacultyIndex = new Map()
  const groups = row.slice(1) as Entry[][]
  if (i === 3 || i === 8 || i === 14 || i === 15) for (const entry of groups.flat()) {
   const name = canonical(entry)
@@ -2436,10 +2448,15 @@ const lookup = bank.map((row,i) => {
  }
  groups.forEach((group,t)=>group.forEach(entry=>{
   if(i>=14)raw.set(norm(canonical(entry),i,false),t)
+  if(i===14)facultyCanonical.set(norm(canonical(entry),i,false),{name:canonical(entry),t})
  }))
  groups.forEach((group,t)=>group.forEach(entry=>{
   const name=canonical(entry)
   const forms=[...formsOf(entry)]
+  if(i===14)for(const f of forms){
+   indexFaculty(facultyExplicit,norm(f,i,false),{name,t})
+   indexFaculty(facultyExplicit,norm(f,i),{name,t})
+  }
   if(i>=7&&i<=13)forms.push(...(extraForms[name]??[]))
   if(i===13){
    forms.push(...(courseNicknames[forms[1]]??[]))
@@ -2459,6 +2476,17 @@ const lookup = bank.map((row,i) => {
     forms.push(parts[0]+' '+last)
     if(parts.length>=3)forms.push(parts[0].replace(/\./g,'')+' '+last)
     if(parts[0].length>=2)forms.push(parts[0][0]+' '+last)
+    if(i===14){
+     const initials=(given:string)=>given.trim().split(/[\s-]+/).map(p=>p[0]??'').join('')
+     forms.push(initials(parts.slice(0,-1).join(' '))+' '+last)
+     // The faculty catalog includes surname-first forms, which retain compound surnames.
+     for(const f of formsOf(entry)){
+      const comma=f.indexOf(',')
+      if(comma<0)continue
+      const surname=f.slice(0,comma).trim(),given=f.slice(comma+1).trim()
+      if(surname&&given)forms.push(initials(given)+' '+surname,given[0]+' '+surname)
+     }
+    }
     const nick=name.match(/["“]([^"”]+)["”]/)
     if(nick)forms.push(nick[1]+' '+last)
    }
@@ -2469,6 +2497,10 @@ const lookup = bank.map((row,i) => {
   }
   for (const f of forms) {
    const plain=norm(f,i),full=norm(f,i,false)
+   if(i===14){
+    indexFaculty(facultyAliases,full,{name,t})
+    indexFaculty(facultyAliases,plain,{name,t})
+   }
    if (!raw.has(full)) raw.set(full,t)
    if (!clean.has(plain)) clean.set(plain,t)
    options.push({t,name,plain,full})
@@ -2480,7 +2512,7 @@ const lookup = bank.map((row,i) => {
   const key=o.t+':'+norm(o.name,i,false)
   return [key+':'+target,{target,key,name:o.name,mask:letterMask(target)}] as const
  }))).values()] : []
- return {raw,clean,options,facultyOptions}
+ return {raw,clean,options,facultyOptions,facultyCanonical,facultyExplicit,facultyAliases}
 })
 
 // A letter-presence difference is a safe lower bound: a single edit can
@@ -2569,6 +2601,16 @@ export async function POST(req: Request) {
  const rawInput = norm(a!, i, false)
  const {raw,clean,options}=lookup[i]
  const r=raw.get(rawInput) ?? clean.get(inputNorm)
+ if(i===14){
+  const {facultyCanonical,facultyExplicit,facultyAliases}=lookup[i]
+  const exact=facultyCanonical.get(rawInput)
+  if(exact)return Response.json({q:row[0],r:exact.t})
+  // Documented nicknames take precedence over automatically generated initials.
+  const match=facultyExplicit.get(rawInput)??facultyExplicit.get(inputNorm)
+   ??facultyAliases.get(rawInput)??facultyAliases.get(inputNorm)
+  if(match)return Response.json({q:row[0],r:-1,suggestion:match.name})
+  // A shared surname is still a valid answer but must not suggest a random professor.
+ }
  if (r !== undefined) return Response.json({q:row[0],r})
  if(i===13 && /\d{3,}$/.test(inputNorm)){
   const suggestion=courseCorrection(inputNorm)

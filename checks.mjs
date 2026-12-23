@@ -292,9 +292,28 @@ test('December 23 uses a new seven-question set',()=>{
  assert.equal(getDailyInfo(new Date('2026-12-23T05:59:59Z')).dayNum,2)
  assert.equal(getDailyInfo(new Date('2026-12-23T06:00:00Z')).dayNum,3)
 })
+const confirmGuess=async(i,a)=>{
+ const result=await guess(i,a)
+ return result.suggestion?guess(i,result.suggestion):result
+}
+test('Professor aliases suggest the full name and confirm at the original rarity',async()=>{
+ for(const [input,full,tier] of [
+  ['jd kim','JoungDong Kim',2],['J.D. Kim','JoungDong Kim',2],['J D Kim','JoungDong Kim',2],
+  ['Jung Dong Kim','JoungDong Kim',2],['Joung Kim','JoungDong Kim',2],['Joung D Kim','JoungDong Kim',2],
+  ['Dr Erukhimova','Tatiana Erukhimova',0],['Dr Robert Balog','Robert S. Balog',3],
+  ['Hatchell, Rusty','Rusty Hatchell',3],['J D Abbey','James D Abbey',3]
+ ]){
+  const result=await guess(14,input)
+  assert.equal(result.r,-1,input)
+  assert.equal(result.suggestion,full,input)
+  const confirmed=await guess(14,full)
+  assert.equal(confirmed.r,tier,input)
+  assert.equal(confirmed.suggestion,undefined,input)
+ }
+})
 test('Day 3 accepts abbreviations, titles and canonical short names',async()=>{
  for(const [i,a] of [[14,'Dr Erukhimova'],[14,'Dawson Nodurft'],[14,'Dr Robert Balog'],[15,'Johnny Football'],[15,'Manziel'],[16,'TAMU'],[16,'Ole Miss'],[16,'Vandy'],[17,'coed volleyball'],[17,'ping pong'],[18,'Northpoint Crossing apartments'],[18,'Park West'],[19,'TI'],[19,'RTX'],[19,'Dashiell'],[20,'CFA'],[20,'Canes'],[20,'Chick fil a College Station']]){
-  assert.ok((await guess(i,a)).r>=0,a)
+  assert.ok((await confirmGuess(i,a)).r>=0,a)
  }
 })
 test('Day 3 suggests distinctive misspellings, with confirmation',async()=>{
@@ -312,13 +331,13 @@ test('reported missing answers are accepted with intended rarity and aliases',as
   [19,3,['lcra','Lower Colorado River Authority']],
   [19,1,['ibm','International Business Machines']],
   [19,2,['tsmc','TSMC Arizona','Taiwan Semiconductor Manufacturing Company']]
- ])for(const a of answers)assert.equal((await guess(i,a)).r,r,a)
+ ])for(const a of answers)assert.equal((await confirmGuess(i,a)).r,r,a)
 })
 test('expanded faculty roster and fair lists accept additional verified answers',async()=>{
  const {bank}=await(await GET()).json()
  assert.ok(bank[14].tiers.flat().length>=4300)
  assert.ok(bank[19].tiers.flat().length>=480)
- for(const [i,a] of [[14,'Sandra Acosta'],[14,'David W Bapst'],[14,'Aburto Guerrero, Felipe Andres'],[14,'Dr. Aburto Guerrero'],[14,'James Abbey'],[19,'Micron'],[19,'Qorvo'],[19,'Applied Materials'],[19,'CITGO'],[19,'Crown Castle'],[19,'DPR Construction'],[19,'Diamondback Energy'],[19,'Wisenbaker Builder Services Inc']])assert.ok((await guess(i,a)).r>=0,a)
+ for(const [i,a] of [[14,'Sandra Acosta'],[14,'David W Bapst'],[14,'Aburto Guerrero, Felipe Andres'],[14,'Dr. Aburto Guerrero'],[14,'James Abbey'],[19,'Micron'],[19,'Qorvo'],[19,'Applied Materials'],[19,'CITGO'],[19,'Crown Castle'],[19,'DPR Construction'],[19,'Diamondback Energy'],[19,'Wisenbaker Builder Services Inc']])assert.ok((await confirmGuess(i,a)).r>=0,a)
  for(const [i,a] of [[14,'Rusty Hatchel'],[14,'Sandra Acosta'+'t'],[19,'Taiwan Semiconductr']]){
   const result=await guess(i,a)
   assert.equal(result.r,-1,a);assert.ok(result.suggestion,a)
