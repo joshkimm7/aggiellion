@@ -346,3 +346,21 @@ test('expanded faculty roster and fair lists accept additional verified answers'
  assert.equal((await guess(14,'qzxxyz')).r,-1)
  assert.equal((await guess(14,'qzxxyz')).suggestion,undefined)
 })
+
+test('December 23 accepts verified additions and common wording across all seven prompts',async()=>{
+ for(const [i,examples] of [
+  [14,['Chris Cherry','Dr. Nathan Chiang','Susie Gronseth','JD Kim','Luo, Wenhao']],
+  [15,['Marc Menchaca','Granger Smith','Manziel, Johnny']],
+  [16,['UTK','Texas AM','t.u.','Miss State','SCAR','Florida Gators']],
+  [17,['IM co-ed volleyball','Outdoor soccer league (8v8)','tennis doubles','3v3 bball']],
+  [18,['Redpoint','Berkeley House','The Jane','Otto','Rev Northgate','Dwell at 1600','University Place Condos']],
+  [19,['BASF','Dow Chemical Company','Samsung Austin Semiconductor','Buc-ee’s','PNNL','The Beck Group LLC']],
+  [20,['Dutch Bros','Insomnia Cookies','CFA in College Station, TX','Canes Chicken','Mojo Tortilla']]
+ ])for(const answer of examples)assert.ok((await confirmGuess(i,answer)).r>=0,answer)
+ for(const answer of ['the ion','ION','Ion College Station','The Ion Apartments','Ion at Northgate','The Ion apartment complex in College Station, TX','Ion College Station Apartments','Ion Apts CStat']){
+  assert.equal((await guess(18,answer)).r,1,answer)
+ }
+ for(const answer of ['the','apartments','college station','northgate','the apartment complex','unknown xyzzy']){
+  assert.equal((await guess(18,answer)).r,-1,answer)
+ }
+})

@@ -2358,8 +2358,20 @@ function norm(s: string, qIdx = -1, stripDescriptors = true): string {
  if(qIdx===13)v=v.replace(/^(?:class|course) /,'').replace(/^([a-z]+) *(\d{3}) (?:section |sec )?\d{3}$/, '$1$2')
  // Daily 3: normalize titles, sports formats, property and business descriptors.
  if(qIdx===14||qIdx===15)v=v.replace(/^(?:(?:doctor|dr|professor|prof|general|gen|colonel|col|honorable|hon) )+/,'').replace(/ (?:ph d|phd|md|m d)$/,'')
- if(qIdx===17)v=v.replace(/^(?:tamu |aggie )?(?:intramural |im )/,'').replace(/^(?:men|women|coed|co ed)(?: s)? /,'').replace(/ (?:men s|women s|coed|co ed|tournament|league)$/,'')
- if(qIdx===18||qIdx===20)v=v.replace(/^(?:the )?(?:college station|bryan|bcs) /,'').replace(/ (?:in |at )?(?:college station|bryan college station|bryan|bcs|tx|texas)$/,'')
+ if(stripDescriptors){
+  if(qIdx===17)v=v.replace(/^(?:(?:tamu|aggie|intramural|im|men s|women s|mens|womens|men|women|coed|co ed|corec|co rec|recreational) )+/,'')
+   .replace(/(?: (?:men s|women s|coed|co ed|tournament|league|singles|doubles|recreational|competitive))+$/,'')
+   .replace(/^(?:8v8|7v7|11v11) (?:outdoor )?soccer$/,'soccer')
+   .replace(/^(?:outdoor )?soccer(?: league)? (?:8v8|7v7|11v11)$/,'soccer')
+  if(qIdx===18||qIdx===20){
+   v=v.replace(/^(?:college station|cstat|bcs|bryan) /,'').replace(/ (?:texas|tx)$/,'')
+   // Peel off stacked descriptors in either order, preserving exact names above.
+   const suffix=qIdx===18
+    ?/ (?:at northgate|in northgate|northgate|student housing|student living|student apartments|apartments?|apts?|apartment homes|townhomes?|condos?|housing|complex|(?:(?:at|of|in) )?(?:college station|cstat|bcs))$/
+    :/ (?:in )?(?:bryan college station|college station|bryan|cstat|bcs|restaurants?|fast food)$/
+   while(suffix.test(v))v=v.replace(suffix,'')
+  }
+ }
  if (!stripDescriptors) return v.replace(/[^a-z0-9]/g, '')
  if(qIdx===14||qIdx===15)return v.replace(nameSuffixes,'').replace(/[^a-z0-9]/g,'')
  if(qIdx===16)return v.replace(/[^a-z0-9]/g,'')
@@ -2490,6 +2502,10 @@ const lookup = bank.map((row,i) => {
     const nick=name.match(/["“]([^"”]+)["”]/)
     if(nick)forms.push(nick[1]+' '+last)
    }
+  }
+  if(i===14||i===15){
+   const parts=name.trim().split(/\s+/)
+   if(parts.length>1)forms.push(parts.at(-1)+', '+parts.slice(0,-1).join(' '))
   }
   if(i===19){
    const short=name.match(/\(([^)]+)\)$/)
