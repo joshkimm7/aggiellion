@@ -2462,10 +2462,10 @@ function indexFaculty(index:FacultyIndex,key:string,match:FacultyMatch){
 
 // Index once so the expanded football bank does not need re-normalizing per guess.
 const lookup = bank.map((row,i) => {
- const raw = new Map<string,number>(), clean = new Map<string,number>()
+ const raw = new Map<string,string>(), clean = new Map<string,string>()
+ const exact = new Map<string,number>()
  const options: Array<{t:number,name:string,plain:string,full:string}> = []
  const lastNames = new Map<string,Set<string>>()
- const facultyCanonical = new Map<string,FacultyMatch>()
  const facultyExplicit:FacultyIndex = new Map(), facultyAliases:FacultyIndex = new Map()
  const groups = row.slice(1) as Entry[][]
  if (i === 3 || i === 8 || i === 14 || i === 15 || i === 23) for (const entry of groups.flat()) {
@@ -2476,8 +2476,10 @@ const lookup = bank.map((row,i) => {
   lastNames.get(key)!.add(norm(name,i))
  }
  groups.forEach((group,t)=>group.forEach(entry=>{
-  if(i>=14)raw.set(norm(canonical(entry),i,false),t)
-  if(i===14)facultyCanonical.set(norm(canonical(entry),i,false),{name:canonical(entry),t})
+  const name=canonical(entry)
+  exact.set(name.trim(),t)
+  // A display name takes precedence over another entry's shorthand.
+  raw.set(norm(name,i,false),name)
  }))
  groups.forEach((group,t)=>group.forEach(entry=>{
   const name=canonical(entry)
@@ -2549,8 +2551,8 @@ const lookup = bank.map((row,i) => {
     indexFaculty(facultyAliases,full,{name,t})
     indexFaculty(facultyAliases,plain,{name,t})
    }
-   if (!raw.has(full)) raw.set(full,t)
-   if (!clean.has(plain)) clean.set(plain,t)
+   if (!raw.has(full)) raw.set(full,name)
+   if (!clean.has(plain)) clean.set(plain,name)
    options.push({t,name,plain,full})
   }
  }))
@@ -2560,7 +2562,7 @@ const lookup = bank.map((row,i) => {
   const key=o.t+':'+norm(o.name,i,false)
   return [key+':'+target,{target,key,name:o.name,mask:letterMask(target)}] as const
  }))).values()] : []
- return {raw,clean,options,facultyOptions,facultyCanonical,facultyExplicit,facultyAliases}
+ return {raw,clean,options,facultyOptions,exact,facultyExplicit,facultyAliases}
 })
 
 // A letter-presence difference is a safe lower bound: a single edit can
@@ -2644,24 +2646,25 @@ export async function POST(req: Request) {
  const { i, a } = (await req.json()) as { i: number; a?: string }
  const row = bank[i]
  if (!Number.isInteger(i) || !row) return Response.json({}, { status: 400 })
- const inputNorm = typeof a === 'string' ? norm(a, i) : ''
+ const typed=typeof a==='string'?a.trim():''
+ const {raw,clean,options,exact,facultyExplicit,facultyAliases}=lookup[i]
+ // The second Enter sends the suggestion verbatim. Only that same display
+ // spelling can score directly, even if the first input normalizes identically.
+ const tier=exact.get(typed)
+ if(tier!==undefined)return Response.json({q:row[0],r:tier})
+ const inputNorm = norm(typed,i)
  if (!inputNorm || inputNorm.length > (i === 13 ? 200 : 100)) return Response.json({ q: row[0], r: -1 })
- const rawInput = norm(a!, i, false)
- const {raw,clean,options}=lookup[i]
- const r=raw.get(rawInput) ?? clean.get(inputNorm)
+ const rawInput=norm(typed,i,false)
+ let name=raw.get(rawInput)??clean.get(inputNorm)
  if(i===14){
-  const {facultyCanonical,facultyExplicit,facultyAliases}=lookup[i]
-  const exact=facultyCanonical.get(rawInput)
-  if(exact)return Response.json({q:row[0],r:exact.t})
-  // Documented nicknames take precedence over automatically generated initials.
   const match=facultyExplicit.get(rawInput)??facultyExplicit.get(inputNorm)
    ??facultyAliases.get(rawInput)??facultyAliases.get(inputNorm)
-  if(match)return Response.json({q:row[0],r:-1,suggestion:match.name})
-  // A shared surname is still a valid answer but must not suggest a random professor.
+  if(match)name=match.name
  }
- if (r !== undefined) return Response.json({q:row[0],r})
+ if(name)return Response.json({q:row[0],r:-1,suggestion:name})
  if(i===13 && /\d{3,}$/.test(inputNorm)){
-  const suggestion=courseCorrection(inputNorm)
+  const code=courseCorrection(inputNorm)
+  const suggestion=code?raw.get(norm(code,i,false)):undefined
   return Response.json({q:row[0],r:-1,...(suggestion?{suggestion}:{})})
  }
  if(i===14){

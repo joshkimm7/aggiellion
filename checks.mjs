@@ -2,7 +2,7 @@ import {GET,POST} from './app/api/guess/route.ts'
 import assert from 'node:assert/strict'
 import test from 'node:test'
 for(const [i,a,r] of [[0,'MSC',0],[0,'Zach',1],[0,'Evans',2],[0,'Blocker',3],[0,'Scoates Hall',4],[1,'muster',1],[2,'Dunn Hall',1],[3,'Manziel',0],[4,'electrical engineering',1],[5,'CAVA',0],[6,'Evans Library',0],[1,'zzzz',-1]]){
- test(a,async()=>{let result=await(await POST(new Request('http://localhost',{method:'POST',body:JSON.stringify({i,a})}))).json()
+ test(a,async()=>{const result=await confirmGuess(i,a)
  assert.equal(result.r,r)})
 }
 test('reveille tier has exactly one answer per question',async()=>{
@@ -22,11 +22,18 @@ for(const [i,a,r] of [[0,'zachary',1],[0,'zachary engineering building',1],[1,'r
   assert.equal(confirmed.suggestion,undefined)
  })
 }
-test('exact aliases do not require confirmation',async()=>{
- for (const [i,a,r] of [[0,'MSC',0],[4,'EE',1],[0,'Zach',1]]){
+test('only exact display names bypass confirmation',async()=>{
+ for(const [i,a,tier] of [[0,'MSC',0],[4,'EE',1],[0,'Zach',1],[24,'james',3],[24,'James',3],[24,'James Parkway',3],[24,'james pkwy',3],[24,'James Pkwy',3]]){
   const result=await guess(i,a)
-  assert.equal(result.r,r)
-  assert.equal(result.suggestion,undefined)
+  if(a==='MSC'||a==='James Pkwy'){
+   assert.equal(result.r,tier)
+   assert.equal(result.suggestion,undefined)
+  }else{
+   assert.equal(result.r,-1,a)
+   assert.ok(result.suggestion,a)
+   if(i===24)assert.equal(result.suggestion,'James Pkwy')
+   assert.equal((await guess(i,result.suggestion)).r,tier,a)
+  }
  }
 })
 test('unrelated guesses do not suggest an answer',async()=>{
@@ -43,7 +50,7 @@ test('ambiguous engineering abbreviations are not guessed',async()=>{
 
 test('squeezing is accepted as a Junior tradition',async()=>{
  for(const a of ['Squeezing','Squeeze','Squeeze Ags','Squeezing Ags']){
-  const result=await guess(1,a)
+  const result=await confirmGuess(1,a)
   assert.equal(result.r,2)
   assert.equal(result.suggestion,undefined)
  }
@@ -57,7 +64,7 @@ test('short and misspelled guesses require confirmation',async()=>{
 })
 test('study locations',async()=>{
  for(const a of ['Mosher Hall study room','study room in Mosher Hall','Mosher study lounge','Dunn Hall study room','Keathley Hall','Panda','Chick fil a','Polo gym','Polo Road Rec','Southside Rec','Student Rec','PEAP','Penberthy','Omar Smith']){
-  assert.equal((await guess(6,a)).r,3,a)
+  assert.equal((await confirmGuess(6,a)).r,3,a)
  }
 })
 
@@ -67,15 +74,15 @@ test('current housing and dining locations are valid for studying',async()=>{
  const current=[...halls.slice(0,halls.indexOf('Utay Hall')+1),'Keathley Hall']
  assert.ok(current.length >= 40)
  for(const a of [...current,...current.map(h=>h+' study room'),...['Panda Express at Polo','Chick-fil-A at MSC','West Campus Chickfila','Houston Street Subs','Shake Smart','Smoothie King','Salata','1876 Burgers','Cabo Grill','Abu Omar','Spin N Stone Pasta','Einstein Bros Bagels','Copperhead Jacks','Revs American Grill','Pizza @ Underground','The Grill at Creekside','Starbucks','Creekside Market','Sbisa Dining Hall','Duncan Dining Hall','The Commons Dining Hall']]){
-  assert.ok((await guess(6,a)).r>=0,a)
+  assert.ok((await confirmGuess(6,a)).r>=0,a)
  }
 })
 
 test('Cushing names and typos resolve to the library',async()=>{
  for(const i of [0,6]){
-  const tier=(await guess(i,'Cushing Memorial Library')).r
+  const tier=(await confirmGuess(i,'Cushing Memorial Library')).r
   assert.ok(tier>=0)
-  for(const a of ['Cushing','Cushing Library','Cushing Lib','Cushing Memorial Library & Archives'])assert.equal((await guess(i,a)).r,tier,a)
+  for(const a of ['Cushing','Cushing Library','Cushing Lib','Cushing Memorial Library & Archives'])assert.equal((await confirmGuess(i,a)).r,tier,a)
   for(const a of ['cushign','cushin','cushng library','cushing libary','cushinng','cuhsing library']){
    assert.equal((await guess(i,a)).suggestion,'Cushing Memorial Library',a)
   }
@@ -83,8 +90,8 @@ test('Cushing names and typos resolve to the library',async()=>{
  assert.equal((await guess(0,'cushing stadiun')).suggestion,'E.B. Cushing Stadium')
 })
 test('expanded traditions and former players',async()=>{
- for(const a of ['hissing','mugging down','ball 5','roll call of the absent','throwing yell leaders in the fish pond','not walking on the grass at the MSC','saw em off','ring dunking']) assert.ok((await guess(1,a)).r>=0,a)
- for(const a of ['Sirr Parker','Jorvorskie Lane','Trey Zuhn','Roy Young','Jaxson Appel','Kimbrough','Johnny Football','QB Ryan Tannehill'])assert.ok((await guess(3,a)).r>=0,a)
+ for(const a of ['hissing','mugging down','ball 5','roll call of the absent','throwing yell leaders in the fish pond','not walking on the grass at the MSC','saw em off','ring dunking']) assert.ok((await confirmGuess(1,a)).r>=0,a)
+ for(const a of ['Sirr Parker','Jorvorskie Lane','Trey Zuhn','Roy Young','Jaxson Appel','Kimbrough','Johnny Football','QB Ryan Tannehill'])assert.ok((await confirmGuess(3,a)).r>=0,a)
  assert.equal((await guess(3,'johnny manzel')).suggestion,'Johnny Manziel')
 })
 
@@ -115,8 +122,8 @@ test('College Station midnight rolls the game over even on DST changes',()=>{
 })
 
 test('Piada and PORTERS have swapped Century Square rarities',async()=>{
- for(const a of ['Piada','Piada Italian Street Food'])assert.equal((await guess(5,a)).r,0,a)
- for(const a of ['Porters','Porters Bar','Porters Dining','PORTERS Dining + Bar'])assert.equal((await guess(5,a)).r,3,a)
+ for(const a of ['Piada','Piada Italian Street Food'])assert.equal((await confirmGuess(5,a)).r,0,a)
+ for(const a of ['Porters','Porters Bar','Porters Dining','PORTERS Dining + Bar'])assert.equal((await confirmGuess(5,a)).r,3,a)
 })
 
 test('December 22 uses a separate daily question set',()=>{
@@ -125,7 +132,7 @@ test('December 22 uses a separate daily question set',()=>{
 })
 test('Day two accepts official answers and aliases',async()=>{
  for (const [i,a] of [[7,'CPSC'],[7,'Electrical Engineering major'],[8,'Marcel Reed'],[8,'Reed'],[9,'Swimming'],[9,'Track and Field'],[10,'Panda Express at Polo'],[10,'CFA'],[11,'Aggie Coding Club'],[11,'ACC'],[12,'Route 08'],[12,'8'],[12,'Howdy'],[13,'ENGR102'],[13,'Engineering Lab I - Computation'],[13,'Calculus 1'],[13,'MATH 151']]){
-  const result=await guess(i,a)
+  const result=await confirmGuess(i,a)
   assert.ok(result.r>=0, a+': '+JSON.stringify(result))
  }
  assert.equal((await guess(8,'Johnny Manziel')).r,-1)
@@ -142,22 +149,23 @@ test('Every new canonical entry returns its listed rarity',async()=>{
 test('course corrections preserve the exact course number and require confirmation',async()=>{
  for(const [a,code] of [['cs120','CSCE 120'],['CS 121','CSCE 121'],['comp sci 120','CSCE 120'],['csce-120','CSCE 120'],['ee214','ECEN 214'],['mathh151','MATH 151'],['physics206','PHYS 206'],['csec120','CSCE 120']]){
   const result=await guess(13,a)
-  const tier=(await guess(13,code)).r
+  const tier=(await confirmGuess(13,code)).r
   assert.ok(tier>=0,code)
-  if(a==='csce-120')assert.equal(result.r,tier)
-  else {assert.equal(result.r,-1);assert.equal(result.suggestion,code,a);assert.equal((await guess(13,result.suggestion)).r,tier)}
+  assert.equal(result.r,-1)
+  assert.ok(result.suggestion.startsWith(code+' - '),a)
+  assert.equal((await guess(13,result.suggestion)).r,tier)
  }
  for(const a of ['cs999','CSCE 999','120','xyz120'])assert.equal((await guess(13,a)).suggestion,undefined,a)
 })
 test('additional campus aliases and night service',async()=>{
- for(const [i,a] of [[7,'CSCE'],[8,'QB Marcel Reed'],[9,"Women's swimming"],[10,'MSC Cabo Grill'],[11,'ACM'],[11,'MSC Hospitality'],[12,'Bus Route 01'],[12,'01/04'],[12,'03/05'],[13,'ECEN 248'],[13,'Engineering Mathematics 1']])assert.ok((await guess(i,a)).r>=0,a)
+ for(const [i,a] of [[7,'CSCE'],[8,'QB Marcel Reed'],[9,"Women's swimming"],[10,'MSC Cabo Grill'],[11,'ACM'],[11,'MSC Hospitality'],[12,'Bus Route 01'],[12,'01/04'],[12,'03/05'],[13,'ECEN 248'],[13,'Engineering Mathematics 1']])assert.ok((await confirmGuess(i,a)).r>=0,a)
 })
 test('course codes and titles resolve independently',async()=>{
  const {bank}=await (await GET()).json()
  for(const [tier,entries] of bank[13].tiers.entries())for(const a of entries){
   const [code,...words]=a.split(' - ')
-  assert.equal((await guess(13,code.replace(' ','').toLowerCase())).r,tier,code)
-  assert.ok((await guess(13,words.join(' - '))).r>=0,a)
+  assert.equal((await confirmGuess(13,code.replace(' ','').toLowerCase())).r,tier,code)
+  assert.ok((await confirmGuess(13,words.join(' - '))).r>=0,a)
  }
 })
 
@@ -358,7 +366,7 @@ test('December 23 accepts verified additions and common wording across all seven
   [20,['Dutch Bros','Insomnia Cookies','CFA in College Station, TX','Canes Chicken','Mojo Tortilla']]
  ])for(const answer of examples)assert.ok((await confirmGuess(i,answer)).r>=0,answer)
  for(const answer of ['the ion','ION','Ion College Station','The Ion Apartments','Ion at Northgate','The Ion apartment complex in College Station, TX','Ion College Station Apartments','Ion Apts CStat']){
-  assert.equal((await guess(18,answer)).r,1,answer)
+  assert.equal((await confirmGuess(18,answer)).r,1,answer)
  }
  for(const answer of ['the','apartments','college station','northgate','the apartment complex','unknown xyzzy']){
   assert.equal((await guess(18,answer)).r,-1,answer)
@@ -379,7 +387,7 @@ test('Christmas Eve rolls over at Central midnight and stays in the archive',asy
   [26,['the chicken','Logies','The Corner','Dixie Chicken']],
   [27,['Home Alone','Elf','Die Hard','The Grinch','Polar Express','Home Alone 2','Klaus']]
  ]) {
-  for(const a of examples)assert.ok((await guess(i,a)).r>=0,a)
+  for(const a of examples)assert.ok((await confirmGuess(i,a)).r>=0,a)
   assert.equal((await guess(i,'qzxxyyz')).r,-1)
  }
 })
@@ -388,7 +396,7 @@ test('every Christmas Eve alias scores at its assigned tier',async()=>{
  const {day4Bank}=await import('./app/api/guess/day4.ts')
  for(const [index,row] of day4Bank.entries()){
   for(const [tier,entries] of row.slice(1).entries()){
-   for(const answer of entries.flat())assert.equal((await guess(21+index,answer)).r,tier,answer)
+   for(const answer of entries.flat())assert.equal((await confirmGuess(21+index,answer)).r,tier,answer)
   }
  }
 })
@@ -405,20 +413,34 @@ test('Christmas movies accept multilingual titles, TV releases, shorts and horro
   ['Home Alone 2',['Home Alone II']],
   ['A Christmas Carol',['A Xmas Carol','Cuento de Navidad']]
  ]){
-  const r=(await guess(27,title)).r
+  const r=(await confirmGuess(27,title)).r
   assert.ok(r>=0,title)
-  for(const a of aliases)assert.equal((await guess(27,a)).r,r,a)
+  for(const a of aliases)assert.equal((await confirmGuess(27,a)).r,r,a)
  }
- for(const a of ['Feliz Navidad','Santa Jaws','A Naija Christmas','Christmas in Lagos','Joulutarina','The Tower','A Royal Montana Christmas','Shrek the Halls','Christmas Under Wraps','Silent Night Deadly Night','Christmas in August','Bada Din','Frosty the Snowman'])assert.ok((await guess(27,a)).r>=0,a)
+ for(const a of ['Feliz Navidad','Santa Jaws','A Naija Christmas','Christmas in Lagos','Joulutarina','The Tower','A Royal Montana Christmas','Shrek the Halls','Christmas Under Wraps','Silent Night Deadly Night','Christmas in August','Bada Din','Frosty the Snowman'])assert.ok((await confirmGuess(27,a)).r>=0,a)
  for(const a of ['Christmas qzxxv fake title','不存在的电影xyz','🎄','...'])assert.equal((await guess(27,a)).r,-1,a)
 })
 test('Texas A&M basketball includes historic players from both programs',async()=>{
  const {bank}=await (await GET()).json()
  assert.ok(bank[23].tiers.flat().length>850)
- for(const a of ['Billy Adams','Billy J. Adams','Adams, Billy','Cissy Auclair','Amy Yates','Jeffery Addai','Shonlote Allen','Wade Taylor 4','Quenton Jackson','Khris Middleton','Sydney Colson','Caruso'])assert.ok((await guess(23,a)).r>=0,a)
+ for(const a of ['Billy Adams','Billy J. Adams','Adams, Billy','Cissy Auclair','Amy Yates','Jeffery Addai','Shonlote Allen','Wade Taylor 4','Quenton Jackson','Khris Middleton','Sydney Colson','Caruso'])assert.ok((await confirmGuess(23,a)).r>=0,a)
  for(const [i,a] of [[23,'Alex Carusso'],[27,'Tokyo Godfathrs']]){
   const r=await guess(i,a)
   assert.ok(r.suggestion,a)
   assert.ok((await guess(i,r.suggestion)).r>=0)
+ }
+})
+
+test('all 28 prompts require confirmation for non-exact spellings and accept the displayed answer',async()=>{
+ const {bank}=await (await GET()).json()
+ for(const [i,{tiers}] of bank.entries()){
+  const names=tiers.flat()
+  const name=names.find(n=>n.toLowerCase()!==n&&!names.includes(n.toLowerCase()))
+  const proposed=await guess(i,name.toLowerCase())
+  assert.equal(proposed.r,-1,name)
+  assert.equal(proposed.suggestion,name,name)
+  const confirmed=await guess(i,proposed.suggestion)
+  assert.equal(confirmed.r,tiers.findIndex(t=>t.includes(name)),name)
+  assert.equal(confirmed.suggestion,undefined)
  }
 })
