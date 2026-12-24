@@ -392,3 +392,33 @@ test('every Christmas Eve alias scores at its assigned tier',async()=>{
   }
  }
 })
+
+test('Christmas movies accept multilingual titles, TV releases, shorts and horror',async()=>{
+ const {bank}=await (await GET()).json()
+ assert.ok(bank[27].tiers.flat().length>1800)
+ for(const [title,aliases] of [
+  ['Home Alone',['나 홀로 집에','ホーム・アローン','小鬼当家','Один дома','Mi pobre angelito','Kevin allein zu Haus']],
+  ['Tokyo Godfathers',['東京ゴッドファーザーズ','도쿄 갓파더즈','東京教父']],
+  ['Just Another Christmas',['Tudo Bem no Natal Que Vem']],
+  ['The Polar Express',['El Expreso Polar','Le Pôle express']],
+  ['The Shop Around the Corner',['Rendezvous nach Ladenschluß']],
+  ['Home Alone 2',['Home Alone II']],
+  ['A Christmas Carol',['A Xmas Carol','Cuento de Navidad']]
+ ]){
+  const r=(await guess(27,title)).r
+  assert.ok(r>=0,title)
+  for(const a of aliases)assert.equal((await guess(27,a)).r,r,a)
+ }
+ for(const a of ['Feliz Navidad','Santa Jaws','A Naija Christmas','Christmas in Lagos','Joulutarina','The Tower','A Royal Montana Christmas','Shrek the Halls','Christmas Under Wraps','Silent Night Deadly Night','Christmas in August','Bada Din','Frosty the Snowman'])assert.ok((await guess(27,a)).r>=0,a)
+ for(const a of ['Christmas qzxxv fake title','不存在的电影xyz','🎄','...'])assert.equal((await guess(27,a)).r,-1,a)
+})
+test('Texas A&M basketball includes historic players from both programs',async()=>{
+ const {bank}=await (await GET()).json()
+ assert.ok(bank[23].tiers.flat().length>850)
+ for(const a of ['Billy Adams','Billy J. Adams','Adams, Billy','Cissy Auclair','Amy Yates','Jeffery Addai','Shonlote Allen','Wade Taylor 4','Quenton Jackson','Khris Middleton','Sydney Colson','Caruso'])assert.ok((await guess(23,a)).r>=0,a)
+ for(const [i,a] of [[23,'Alex Carusso'],[27,'Tokyo Godfathrs']]){
+  const r=await guess(i,a)
+  assert.ok(r.suggestion,a)
+  assert.ok((await guess(i,r.suggestion)).r>=0)
+ }
+})

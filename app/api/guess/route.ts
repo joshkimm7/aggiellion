@@ -2352,6 +2352,8 @@ function norm(s: string, qIdx = -1, stripDescriptors = true): string {
    if(qIdx===27)v=v.replace(/ (?:19|20)\d\d$/,'')
    if([21,22,25,26,27].includes(qIdx))v=v.replace(/^the /,'')
   }
+  // Keep non-Latin titles searchable, including syllables, vowel signs and marks.
+  if(qIdx===27)return v.normalize('NFC').replace(/[^\p{L}\p{N}\p{M}]/gu,'')
   return v.replace(/[^a-z0-9]/g,'')
  }
  if (qIdx === 6) {
@@ -2516,6 +2518,21 @@ const lookup = bank.map((row,i) => {
     }
     const nick=name.match(/["“]([^"”]+)["”]/)
     if(nick)forms.push(nick[1]+' '+last)
+   }
+  }
+  if(i===23){
+   const base=name.replace(/,?\s+(jr\.?|sr\.?|ii|iii|iv)$/i,'').trim()
+   const parts=base.split(/\s+/), last=parts.at(-1)!
+   if(parts.length>1){
+    forms.push(parts[0]+' '+last,last+', '+parts[0],last+', '+parts.slice(0,-1).join(' '))
+    if(parts.length>2)forms.push(parts.slice(0,-1).map(p=>p[0]).join('')+' '+last)
+   }
+  }
+  if(i===27){
+   for(const title of formsOf(entry)){
+    if(/\bchristmas\b/i.test(title))forms.push(title.replace(/\bchristmas\b/gi,'Xmas'))
+    if(/\bxmas\b/i.test(title))forms.push(title.replace(/\bxmas\b/gi,'Christmas'))
+    if(/\d/.test(title))forms.push(title.replace(/\b(2|3|4|5|6)\b/g,n=>['','','II','III','IV','V','VI'][Number(n)]))
    }
   }
   if(i===14||i===15||i===23){
