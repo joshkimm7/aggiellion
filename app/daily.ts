@@ -25,7 +25,7 @@ export function pastGames(today:number){
 // Append new questions to the server bank. Keep published IDs stable.
 // Add each new daily set by game number. Unscheduled days retain the launch set.
 type Questions=readonly [number,number,number,number,number,number,number]
-const schedule:Record<number,Questions>={1:[0,1,2,3,4,5,6],2:[7,8,9,10,11,12,13],3:[14,15,16,17,18,19,20]}
+const schedule:Record<number,Questions>={1:[0,1,2,3,4,5,6],2:[7,8,9,10,11,12,13],3:[14,15,16,17,18,19,20],4:[21,22,23,24,25,26,27]}
 export function questionsFor(day:number):Questions{
  return schedule[day]??schedule[1]
 }

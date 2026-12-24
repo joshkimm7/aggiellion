@@ -7,7 +7,7 @@ for(const [i,a,r] of [[0,'MSC',0],[0,'Zach',1],[0,'Evans',2],[0,'Blocker',3],[0,
 }
 test('reveille tier has exactly one answer per question',async()=>{
  const data=await(await GET()).json()
- assert.equal(data.bank.length,21)
+ assert.equal(data.bank.length,28)
  for(const item of data.bank)assert.equal(item.tiers[4].length,1)
 })
 
@@ -134,7 +134,7 @@ test('Day two accepts official answers and aliases',async()=>{
 })
 test('Every new canonical entry returns its listed rarity',async()=>{
  const {bank}=await (await GET()).json()
- for(let i=7;i<=20;i++)for(const [tier,entries] of bank[i].tiers.entries()){
+ for(let i=7;i<=27;i++)for(const [tier,entries] of bank[i].tiers.entries()){
   for(const answer of entries)assert.equal((await guess(i,answer)).r,tier,i+': '+answer)
  }
 })
@@ -362,5 +362,33 @@ test('December 23 accepts verified additions and common wording across all seven
  }
  for(const answer of ['the','apartments','college station','northgate','the apartment complex','unknown xyzzy']){
   assert.equal((await guess(18,answer)).r,-1,answer)
+ }
+})
+
+test('Christmas Eve rolls over at Central midnight and stays in the archive',async()=>{
+ assert.equal(getDailyInfo(new Date('2026-12-24T05:59:59Z')).dayNum,3)
+ assert.equal(getDailyInfo(new Date('2026-12-24T06:00:00Z')).dayNum,4)
+ assert.deepEqual(questionsFor(4),[21,22,23,24,25,26,27])
+ assert.equal(pastGames(5)[0].day,4)
+ for(const [i,examples] of [
+  [21,['WCL','Wehner','Reed Arena','Mays']],
+  [22,['Lulu','Amazon','Aerie','Tecovas']],
+  [23,['Caruso','Wade Taylor','Kaniya Boyd','Chennedy Carter','PJ Haggerty','Sydney Colson']],
+  [24,['University Dr','Wellborn Rd','Texas Ave S','George Bush','Holleman','Yale Cir']],
+  [25,['Mays','College of Engineering','EnMed','Bush School','PVFA']],
+  [26,['the chicken','Logies','The Corner','Dixie Chicken']],
+  [27,['Home Alone','Elf','Die Hard','The Grinch','Polar Express','Home Alone 2','Klaus']]
+ ]) {
+  for(const a of examples)assert.ok((await guess(i,a)).r>=0,a)
+  assert.equal((await guess(i,'qzxxyyz')).r,-1)
+ }
+})
+
+test('every Christmas Eve alias scores at its assigned tier',async()=>{
+ const {day4Bank}=await import('./app/api/guess/day4.ts')
+ for(const [index,row] of day4Bank.entries()){
+  for(const [tier,entries] of row.slice(1).entries()){
+   for(const answer of entries.flat())assert.equal((await guess(21+index,answer)).r,tier,answer)
+  }
  }
 })

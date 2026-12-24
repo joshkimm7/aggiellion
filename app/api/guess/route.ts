@@ -1,3 +1,4 @@
+import { day4Bank } from './day4.ts'
 import { day2Bank } from './day2.ts'
 import { day3Bank } from './day3.ts'
 type Entry = string | [string, ...string[]]
@@ -2052,7 +2053,7 @@ const bank: Array<[string, Entry[], Entry[], Entry[], Entry[], [Entry]]> = [
  ]
 ]
 
-bank.push(...day2Bank, ...day3Bank)
+bank.push(...day2Bank, ...day3Bank, ...day4Bank)
 // Additional undergraduate catalog and Get Involved entries for flight 2.
 const additionalCourses: [string,string][] = [
  ["MARR 102", "Engine Room Resource Management and Dynamics"],
@@ -2339,6 +2340,20 @@ function norm(s: string, qIdx = -1, stripDescriptors = true): string {
   .replace(/['’`+.,()/-]+/g, ' ')
   .replace(/\s+/g, ' ')
   .trim()
+ if(qIdx>=21&&qIdx<=27){
+  if(stripDescriptors){
+   if(qIdx===21)v=v.replace(/ (?:building|bldg|hall|center|centre|complex|arena)$/,'')
+   if(qIdx===22)v=v.replace(/ (?:in |at )?century square$/,'').replace(/ (?:boutique|store|shop)$/,'')
+   if(qIdx===23)v=v.replace(nameSuffixes,'')
+   if(qIdx===24)v=v.replace(/ (?:in )?college station(?: tx)?$/,'')
+    .replace(/ (?:street|st|avenue|ave|av|rd|road|dr|drive|boulevard|blvd|parkway|pkwy|pky|court|ct|place|pl|way|lane|ln|circle|cir|terrace|ter|trail|trl|loop|crossing|xing|cove|cv|path|run|trace|trce)(?: (?:[nesw]|north|south|east|west))?$/,'')
+   if(qIdx===25)v=v.replace(/^(?:texas a and m|tamu) /,'').replace(/^(?:school|college) of /,'')
+   if(qIdx===26)v=v.replace(/ (?:on |in |at )?northgate$/,'').replace(/ (?:bar|pub|saloon|lounge|nightclub)$/,'')
+   if(qIdx===27)v=v.replace(/ (?:19|20)\d\d$/,'')
+   if([21,22,25,26,27].includes(qIdx))v=v.replace(/^the /,'')
+  }
+  return v.replace(/[^a-z0-9]/g,'')
+ }
  if (qIdx === 6) {
   v = v.replace(/^(?:in |at )?(?:the )?(?:study rooms?|study lounges?|study areas?) (?:in|at|of) /, '')
        .replace(/^(?:in|at) /, '')
@@ -2451,7 +2466,7 @@ const lookup = bank.map((row,i) => {
  const facultyCanonical = new Map<string,FacultyMatch>()
  const facultyExplicit:FacultyIndex = new Map(), facultyAliases:FacultyIndex = new Map()
  const groups = row.slice(1) as Entry[][]
- if (i === 3 || i === 8 || i === 14 || i === 15) for (const entry of groups.flat()) {
+ if (i === 3 || i === 8 || i === 14 || i === 15 || i === 23) for (const entry of groups.flat()) {
   const name = canonical(entry)
   const last = name.replace(/\s+(jr\.?|sr\.?|ii|iii|iv)$/i,'').split(' ').pop()!
   const key = norm(last,i)
@@ -2476,7 +2491,7 @@ const lookup = bank.map((row,i) => {
    const numbered=title.replace(/\b(III|II|I)$/,v=>String(v.length))
    if(numbered!==title)forms.push(numbered)
   }
-  if (i===3 || i===8) {
+  if (i===3 || i===8 || i===23) {
    const last=name.replace(/\s+(jr\.?|sr\.?|ii|iii|iv)$/i,'').split(' ').pop()!
    if (norm(last,i).length>=3 && lastNames.get(norm(last,i))?.size===1) forms.push(last)
   }
@@ -2503,7 +2518,7 @@ const lookup = bank.map((row,i) => {
     if(nick)forms.push(nick[1]+' '+last)
    }
   }
-  if(i===14||i===15){
+  if(i===14||i===15||i===23){
    const parts=name.trim().split(/\s+/)
    if(parts.length>1)forms.push(parts.at(-1)+', '+parts.slice(0,-1).join(' '))
   }
