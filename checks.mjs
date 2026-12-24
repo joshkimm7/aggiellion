@@ -25,7 +25,7 @@ for(const [i,a,r] of [[0,'zachary',1],[0,'zachary engineering building',1],[1,'r
 test('only exact display names bypass confirmation',async()=>{
  for(const [i,a,tier] of [[0,'MSC',0],[4,'EE',1],[0,'Zach',1],[24,'james',3],[24,'James',3],[24,'James Parkway',3],[24,'james pkwy',3],[24,'James Pkwy',3]]){
   const result=await guess(i,a)
-  if(a==='MSC'||a==='James Pkwy'){
+  if(a==='MSC'||a.toLowerCase()==='james pkwy'){
    assert.equal(result.r,tier)
    assert.equal(result.suggestion,undefined)
   }else{
@@ -431,16 +431,20 @@ test('Texas A&M basketball includes historic players from both programs',async()
  }
 })
 
-test('all 28 prompts require confirmation for non-exact spellings and accept the displayed answer',async()=>{
+test('all prompts ignore capitalization on full answers while shortcuts still require confirmation',async()=>{
  const {bank}=await (await GET()).json()
  for(const [i,{tiers}] of bank.entries()){
-  const names=tiers.flat()
-  const name=names.find(n=>n.toLowerCase()!==n&&!names.includes(n.toLowerCase()))
-  const proposed=await guess(i,name.toLowerCase())
-  assert.equal(proposed.r,-1,name)
-  assert.equal(proposed.suggestion,name,name)
-  const confirmed=await guess(i,proposed.suggestion)
-  assert.equal(confirmed.r,tiers.findIndex(t=>t.includes(name)),name)
-  assert.equal(confirmed.suggestion,undefined)
+  const name=tiers.flat().find(n=>n.toLowerCase()!==n)
+  for(const value of [name.toLowerCase(),name.toUpperCase()]){
+   const result=await guess(i,value)
+   assert.equal(result.r,tiers.findIndex(t=>t.includes(name)),value)
+   assert.equal(result.suggestion,undefined,value)
+  }
+ }
+ for(const value of ['JAMES','jAmEs','James Pkwy.']){
+  const result=await guess(24,value)
+  assert.equal(result.r,-1)
+  assert.equal(result.suggestion,'James Pkwy')
+  assert.equal((await guess(24,result.suggestion)).r,3)
  }
 })

@@ -2477,7 +2477,7 @@ const lookup = bank.map((row,i) => {
  }
  groups.forEach((group,t)=>group.forEach(entry=>{
   const name=canonical(entry)
-  exact.set(name.trim(),t)
+  exact.set(name.trim().toLowerCase(),t)
   // A display name takes precedence over another entry's shorthand.
   raw.set(norm(name,i,false),name)
  }))
@@ -2648,9 +2648,9 @@ export async function POST(req: Request) {
  if (!Number.isInteger(i) || !row) return Response.json({}, { status: 400 })
  const typed=typeof a==='string'?a.trim():''
  const {raw,clean,options,exact,facultyExplicit,facultyAliases}=lookup[i]
- // The second Enter sends the suggestion verbatim. Only that same display
- // spelling can score directly, even if the first input normalizes identically.
- const tier=exact.get(typed)
+ // The second Enter sends the suggestion verbatim. Ignore case here,
+ // but keep the original punctuation and spacing for direct matches.
+ const tier=exact.get(typed.toLowerCase())
  if(tier!==undefined)return Response.json({q:row[0],r:tier})
  const inputNorm = norm(typed,i)
  if (!inputNorm || inputNorm.length > (i === 13 ? 200 : 100)) return Response.json({ q: row[0], r: -1 })
