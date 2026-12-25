@@ -1,9 +1,16 @@
 import {createServer} from 'node:http'
 import {readFile} from 'node:fs/promises'
 import {GET,POST} from './app/api/guess/route.ts'
+import {renderSharePage} from './app/share.ts'
 createServer(async(req,res)=>{
  try {
- const path=new URL(req.url,'http://localhost').pathname
+ const url=new URL(req.url,'http://localhost')
+ const path=url.pathname
+ if(req.method==='GET' && path.startsWith('/s/')){
+ const data=await renderSharePage(path.slice(3),url.href)
+ res.writeHead(data.status,{'Content-Type':data.headers.get('Content-Type')||'text/html; charset=utf-8'}).end(await data.text())
+ return
+ }
  if(req.method==='GET' && path==='/api/guess'){
  const data=await GET()
  res.writeHead(data.status,{'Content-Type':'application/json'}).end(await data.text())

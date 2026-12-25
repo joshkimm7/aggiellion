@@ -1,11 +1,14 @@
 import { GET, POST } from './app/api/guess/route.ts'
 import { trackEvent, trackGuess, type AnalyticsEnv } from './app/admin/analytics.ts'
 import { admin } from './app/admin/dashboard.ts'
+import { renderSharePage } from './app/share.ts'
 interface Env extends AnalyticsEnv { ASSETS: { fetch(request: Request): Promise<Response> } }
 interface Context { waitUntil(promise:Promise<unknown>):void }
 export default {
  async fetch(request:Request,env:Env,ctx:Context):Promise<Response>{
-  const path=new URL(request.url).pathname
+  const url=new URL(request.url)
+  const path=url.pathname
+  if(path.startsWith('/s/')&&request.method==='GET')return renderSharePage(path.slice(3),url.href,env.ANALYTICS_DB)
   if(path==='/admin'||path.startsWith('/admin/')||path==='/api/admin'||path==='/api/admin/')return admin(request,env)
   if(path==='/api/analytics')return trackEvent(request,env.ANALYTICS_DB)
   if(path==='/api/guess'){

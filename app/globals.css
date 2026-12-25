@@ -140,3 +140,8 @@ nav{flex-wrap:wrap;justify-content:flex-end}
 /* Submit-time correction, displayed above the existing answer field. */
 .typoSuggestion{margin:0 0 8px;text-align:left;font:400 13px/1.4 AggieArcade,system-ui;color:#ffda84;overflow-wrap:anywhere}
 .typoSuggestion strong{font-family:inherit;font-size:inherit;letter-spacing:inherit;color:inherit}
+
+.endActions3{grid-template-columns:1fr 1fr 1fr}
+.endActions .shareBtn{background:#ffc955;color:#1a1115;border:2px solid #1a1115;box-shadow:0 4px #8f6315;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.endActions .shareBtn svg{width:15px;height:15px;flex-shrink:0}
+@media(max-width:520px){.endActions3{grid-template-columns:1fr}}

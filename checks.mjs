@@ -484,3 +484,27 @@ test('Christmas Day player reports, visitors and alternate recordings',async()=>
  }
  assert.equal((await guess(34,'xxxyyyzz (Naughty Version)')).suggestion,undefined)
 })
+
+import {encodeShare,decodeShare,renderSharePage} from './app/share.ts'
+test('share link encodes, decodes, renders card and rejects invalid codes',async()=>{
+ const code=encodeShare(5,[4,3,2,1,0,-1,4])
+ assert.equal(code,'5-43210x4')
+ const decoded=decodeShare(code)
+ assert.deepEqual(decoded,{day:5,runs:[4,3,2,1,0,-1,4],score:385})
+ assert.equal(decodeShare('bad-code'),null)
+ const res=await renderSharePage(code,'https://aggiellion.com/s/'+code)
+ assert.equal(res.status,200)
+ const html=await res.text()
+ assert.ok(html.includes('385'))
+ assert.ok(html.includes('385 / 700 ft'))
+ assert.ok(html.includes('FRI, DEC 25'))
+ assert.ok(html.includes("Play today&rsquo;s AGGIELLION"))
+ const notFound=await renderSharePage('invalid','https://aggiellion.com/s/invalid')
+ assert.equal(notFound.status,404)
+ const mockDb={
+  prepare:()=>({bind:()=>({run:async()=>({}),all:async()=>({results:[{total:10,below:7}]})})}),
+  batch:async()=>[]
+ }
+ const withPct=await (await renderSharePage(code,'https://aggiellion.com/s/'+code,mockDb)).text()
+ assert.ok(withPct.includes("Better than 70% of today&#39;s players"))
+})

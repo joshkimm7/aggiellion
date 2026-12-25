@@ -47,6 +47,7 @@ const [bank,setBank]=useState<BankItem[]>([])
 const [openRound,setOpenRound]=useState<number|null>(null)
 const [bankFilter,setBankFilter]=useState(-1)
 const [bankSearch,setBankSearch]=useState('')
+const [copied,setCopied]=useState(false)
 const lock=useRef(false),deadline=useRef(0),pausedLeft=useRef<number|null>(null),audio=useRef<AudioContext|null>(null),version=useRef(0)
 const h=runs.reduce((s,v)=>s+(gain[v]||0),0),last=runs[runs.length-1]
 
@@ -155,8 +156,26 @@ function start(day=mode==='home'?getDailyInfo().dayNum:gameDay.current){
  world.current.home=false;world.current.height=0;R([]);setAnswers([]);setOpenRound(null);load(0,650)
 }
 function goHome(){
- clickTone();version.current++;lock.current=true;pausedLeft.current=null
+ clickTone();version.current++;lock.current=true;pausedLeft.current=null;setCopied(false)
  setPanel('none');setFromMenu(false);world.current.home=true;world.current.height=0;R([]);setAnswers([]);M('home')
+}
+async function shareResult(){
+ clickTone()
+ const digits=runs.slice(0,7).map(r=>r>=0&&r<=4?String(r):'x').join('')
+ const url=`${window.location.origin}/s/${Math.max(1,Math.trunc(gameDay.current))}-${digits}`
+ const text=`AGGIELLION #${gameDay.current} — ${h} pts (${h}/${maxHeight} ft)`
+ if(navigator.share){
+  try{await navigator.share({title:'AGGIELLION',text,url});return}catch(e){if((e as {name?:string})?.name==='AbortError')return}
+ }
+ try{
+  await navigator.clipboard.writeText(url)
+  setCopied(true)
+ }catch{
+  const el=document.createElement('textarea');el.value=url;el.style.position='fixed';el.style.opacity='0'
+  document.body.appendChild(el);el.select();document.execCommand('copy');el.remove()
+  setCopied(true)
+ }
+ setTimeout(()=>setCopied(false),2400)
 }
 function finish(v:number,value='Time is up'){
  if(lock.current)return
@@ -432,7 +451,16 @@ return <main className={night?'night':'day'}>
      </div>
     })}
    </div>
-   <div className="endActions">
+   <div className="endActions endActions3">
+    <button type="button" className="shareBtn" onClick={shareResult}>
+     <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="12" cy="3.5" r="2"/>
+      <circle cx="4" cy="8" r="2"/>
+      <circle cx="12" cy="12.5" r="2"/>
+      <path d="M5.8 7l4.4-2.5M5.8 9l4.4 2.5"/>
+     </svg>
+     {copied?'COPIED!':'SHARE'}
+    </button>
     <button className="primary" onClick={()=>start()}>PLAY AGAIN</button>
     <button onClick={goHome}>HOME</button>
    </div>
