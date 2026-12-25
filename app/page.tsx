@@ -65,6 +65,20 @@ useEffect(()=>{
  setVolume(savedVol)
  setMarkers(savedMarkers)
  B(Number(localStorage.getItem('aggieBest700'))||0)
+ try{
+  const today=getDailyInfo().dayNum
+  const saved=JSON.parse(localStorage.getItem('aggieDailyResult')||'null') as {day?:number,runs?:unknown,answers?:unknown}|null
+  if(saved&&saved.day===today&&Array.isArray(saved.runs)&&saved.runs.length===7&&saved.runs.every(x=>typeof x==='number')&&Array.isArray(saved.answers)&&saved.answers.length===7&&saved.answers.every(x=>typeof x==='string')){
+   const savedRuns=saved.runs as number[],savedAnswers=saved.answers as string[]
+   gameDay.current=today
+   world.current.home=false
+   world.current.height=savedRuns.reduce((s,v)=>s+(gain[v]||0),0)
+   world.current.christmas=today===5
+   R(savedRuns)
+   setAnswers(savedAnswers)
+   M('end')
+  }
+ }catch{}
  return scene(canvas.current!,world.current)
 },[])
 
@@ -146,12 +160,16 @@ function goHome(){
 }
 function finish(v:number,value='Time is up'){
  if(lock.current)return
- lock.current=true;version.current++;pausedLeft.current=null;setSuggestion(null);tone(v);setAnswer(value);M('score');R([...runs,v]);setAnswers([...answers,value])
+ const nextRuns=[...runs,v],nextAnswers=[...answers,value]
+ lock.current=true;version.current++;pausedLeft.current=null;setSuggestion(null);tone(v);setAnswer(value);M('score');R(nextRuns);setAnswers(nextAnswers)
  const next=h+(gain[v]||0)
  world.current.height=next
  if(runs.length===6){
   track('complete',gameDay.current,runId.current,next)
   if(next>best){B(next);localStorage.setItem('aggieBest700',String(next))}
+  if(gameDay.current===getDailyInfo().dayNum){
+   try{localStorage.setItem('aggieDailyResult',JSON.stringify({day:gameDay.current,runs:nextRuns,answers:nextAnswers}))}catch{}
+  }
  }
 }
 function advance(){
