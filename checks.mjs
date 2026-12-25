@@ -472,3 +472,15 @@ test('Christmas Day aliases return their listed tiers after confirmation',async(
  for(const [j,row] of day5Bank.entries())for(const [t,group] of row.slice(1).entries())
   for(const a of group.flat())assert.equal((await confirmGuess(j+28,a)).r,t,a)
 })
+test('Christmas Day player reports, visitors and alternate recordings',async()=>{
+ for(const [i,text] of [[31,'tennis'],[29,'drake'],[29,'Suni Lee'],[29,'Lionel Messi'],[29,'Luis Palma'],[29,'Pat Green'],[29,'Mike Ryan'],[29,'Randy Rogers Band'],[33,'Tetsuo Okamoto'],[33,'Boone Niederhofer'],[34,'Payapang Daigdig'],[34,'Miss Kita Kung Christmas']]){
+  assert.ok((await guess(i,text)).r>=0,text)
+ }
+ for(const [i,text,title] of [[31,'club tennis','Tennis'],[31,"women’s tennis club",'Tennis'],[31,'ping pong','Table Tennis'],[29,'Messi','Lionel Messi'],[29,'Sunisa Lee','Suni Lee'],[34,'santa tell naughty version','Santa Tell Me'],[34,'Santa Tell Me (Naughty Version)','Santa Tell Me'],[34,'Last Christmas (Acoustic Version)','Last Christmas'],[34,'Santa Tell Me by Ariana Grande','Santa Tell Me']]){
+  const result=await guess(i,text)
+  assert.equal(result.r,-1,text)
+  assert.equal(result.suggestion,title,text)
+  assert.ok((await guess(i,title)).r>=0,title)
+ }
+ assert.equal((await guess(34,'xxxyyyzz (Naughty Version)')).suggestion,undefined)
+})

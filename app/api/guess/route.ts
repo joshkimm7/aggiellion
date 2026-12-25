@@ -2673,6 +2673,11 @@ export async function POST(req: Request) {
  if (!inputNorm || inputNorm.length > (i === 13 ? 200 : 100)) return Response.json({ q: row[0], r: -1 })
  const rawInput=norm(typed,i,false)
  let name=raw.get(rawInput)??clean.get(inputNorm)
+ // Preserve exact titles first, then offer the base song for recording variants.
+ if(i===34&&!name){
+  const base=typed.replace(/\s+(?:by\s+[^()]+|[-–—(\[]*\s*(?:naughty|clean|explicit|acoustic|live|original|deluxe|extended|radio|holiday|studio|remastered|instrumental|sped up|slowed|taylor['’]s)(?:\s+(?:version|ver\.?|edit|mix|remix|recording))?[)\]]*|\(?remix\)?)$/i,'').trim()
+  if(base&&base!==typed)name=raw.get(norm(base,i,false))??clean.get(norm(base,i))
+ }
  if(i===14){
   const match=facultyExplicit.get(rawInput)??facultyExplicit.get(inputNorm)
    ??facultyAliases.get(rawInput)??facultyAliases.get(inputNorm)
