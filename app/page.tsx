@@ -34,7 +34,7 @@ function formatAnswer(raw:string){
  return raw.split(' ').map(w=>acronyms.has(w)?w.toUpperCase():w==='am'?'A&M':w==='t'?'T':w.charAt(0).toUpperCase()+w.slice(1)).join(' ')
 }
 export default function Game(){
-const canvas=useRef<HTMLCanvasElement>(null),world=useRef({maxHeight,home:true,height:0,night:false,markers:true}),input=useRef<HTMLInputElement>(null)
+const canvas=useRef<HTMLCanvasElement>(null),world=useRef({christmas:false,maxHeight,home:true,height:0,night:false,markers:true}),input=useRef<HTMLInputElement>(null)
 const [mode,M]=useState('home'),[q,Q]=useState(''),[runs,R]=useState<number[]>([]),[answers,setAnswers]=useState<string[]>([]),[time,T]=useState(25),[tip,F]=useState(''),[sound,S]=useState(true),[volume,setVolume]=useState(80),[markers,setMarkers]=useState(true),[best,B]=useState(0),[panel,setPanel]=useState<Panel>('none'),[fromMenu,setFromMenu]=useState(false),[confirmReset,setConfirmReset]=useState(false)
 const [answer,setAnswer]=useState('')
 const [suggestion,setSuggestion]=useState<{guess:string,answer:string}|null>(null)
@@ -50,6 +50,7 @@ const [bankSearch,setBankSearch]=useState('')
 const lock=useRef(false),deadline=useRef(0),pausedLeft=useRef<number|null>(null),audio=useRef<AudioContext|null>(null),version=useRef(0)
 const h=runs.reduce((s,v)=>s+(gain[v]||0),0),last=runs[runs.length-1]
 
+useEffect(()=>{world.current.christmas=(world.current.home?daily.dayNum:gameDay.current)===5},[daily.dayNum,mode])
 useEffect(()=>{
  track('visit')
  const savedNight=localStorage.getItem('theme')==='night'
@@ -132,6 +133,7 @@ async function load(i:number,introMs=0){
 }
 function start(day=mode==='home'?getDailyInfo().dayNum:gameDay.current){
  gameDay.current=day
+ world.current.christmas=day===5
  runId.current=crypto.randomUUID()
  track('start',day,runId.current)
  setPendingDay(null);pausedLeft.current=null;lock.current=true;setBankSearch('');setBankFilter(-1)

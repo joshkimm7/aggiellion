@@ -1,3 +1,4 @@
+import {day5Bank} from './day5.ts'
 import { day4Bank } from './day4.ts'
 import { day2Bank } from './day2.ts'
 import { day3Bank } from './day3.ts'
@@ -2053,7 +2054,7 @@ const bank: Array<[string, Entry[], Entry[], Entry[], Entry[], [Entry]]> = [
  ]
 ]
 
-bank.push(...day2Bank, ...day3Bank, ...day4Bank)
+bank.push(...day2Bank, ...day3Bank, ...day4Bank, ...day5Bank)
 // Additional undergraduate catalog and Get Involved entries for flight 2.
 const additionalCourses: [string,string][] = [
  ["MARR 102", "Engine Room Resource Management and Dynamics"],
@@ -2332,6 +2333,7 @@ const foodSuffixes = /\s+(restaurant|bar|grill|cantina|ice house|ice creams|ice 
 const nameSuffixes = /\s+(jr|sr|ii|iii|iv)$/
 
 function norm(s: string, qIdx = -1, stripDescriptors = true): string {
+ if(qIdx===30&&stripDescriptors)return norm(s,10)
  let v = s
   .normalize('NFKD')
   .replace(/[\u0300-\u036f]/g, '')
@@ -2340,6 +2342,16 @@ function norm(s: string, qIdx = -1, stripDescriptors = true): string {
   .replace(/['’`+.,()/-]+/g, ' ')
   .replace(/\s+/g, ' ')
   .trim()
+ if(qIdx>=28&&qIdx<=34){
+  if(stripDescriptors){
+   if(qIdx===28)v=v.replace(/^(?:the |bus stop )/,'').replace(/ (?:bus stop|stop|inbound|outbound)$/,'').replace(/ (and|at) /g,' ')
+   if(qIdx===29||qIdx===33)v=v.replace(/^(?:president|coach|dr) /,'').replace(nameSuffixes,'')
+   if(qIdx===31)v=v.replace(/^(?:(?:texas a and m|tamu|aggie|club|men s|women s|mens|womens|men|women) )+/,'').replace(/(?: (?:team|sport|club))+$/,'')
+   if(qIdx===32)v=v.replace(/^the /,'').replace(/ (?:statue|monument|memorial|sculpture)$/,'')
+   if(qIdx===34)v=v.replace(/ x mas /g,' christmas ').replace(/\bxmas\b/g,'christmas').replace(/^the /,'')
+  }
+  return v.normalize('NFC').replace(/[^\p{L}\p{N}\p{M}]/gu,'')
+ }
  if(qIdx>=21&&qIdx<=27){
   if(stripDescriptors){
    if(qIdx===21)v=v.replace(/ (?:building|bldg|hall|center|centre|complex|arena)$/,'')
@@ -2468,7 +2480,7 @@ const lookup = bank.map((row,i) => {
  const lastNames = new Map<string,Set<string>>()
  const facultyExplicit:FacultyIndex = new Map(), facultyAliases:FacultyIndex = new Map()
  const groups = row.slice(1) as Entry[][]
- if (i === 3 || i === 8 || i === 14 || i === 15 || i === 23) for (const entry of groups.flat()) {
+ if (i === 3 || i === 8 || i === 14 || i === 15 || i === 23 || i === 29 || i === 33) for (const entry of groups.flat()) {
   const name = canonical(entry)
   const last = name.replace(/\s+(jr\.?|sr\.?|ii|iii|iv)$/i,'').split(' ').pop()!
   const key = norm(last,i)
@@ -2488,14 +2500,14 @@ const lookup = bank.map((row,i) => {
    indexFaculty(facultyExplicit,norm(f,i,false),{name,t})
    indexFaculty(facultyExplicit,norm(f,i),{name,t})
   }
-  if(i>=7&&i<=13)forms.push(...(extraForms[name]??[]))
+  if((i>=7&&i<=13)||i===30)forms.push(...(extraForms[name]??[]))
   if(i===13){
    forms.push(...(courseNicknames[forms[1]]??[]))
    const title=forms[2]
    const numbered=title.replace(/\b(III|II|I)$/,v=>String(v.length))
    if(numbered!==title)forms.push(numbered)
   }
-  if (i===3 || i===8 || i===23) {
+  if (i===3 || i===8 || i===23 || i===29 || i===33) {
    const last=name.replace(/\s+(jr\.?|sr\.?|ii|iii|iv)$/i,'').split(' ').pop()!
    if (norm(last,i).length>=3 && lastNames.get(norm(last,i))?.size===1) forms.push(last)
   }
@@ -2522,6 +2534,11 @@ const lookup = bank.map((row,i) => {
     if(nick)forms.push(nick[1]+' '+last)
    }
   }
+  if(i===28&&name.includes(' / ')){
+   const [a,b]=name.split(' / ')
+   forms.push(b+' and '+a)
+  }
+  if(i===34&&name.includes(' ('))forms.push(name.split(' (')[0])
   if(i===23){
    const base=name.replace(/,?\s+(jr\.?|sr\.?|ii|iii|iv)$/i,'').trim()
    const parts=base.split(/\s+/), last=parts.at(-1)!

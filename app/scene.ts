@@ -1,11 +1,11 @@
-export function scene(canvas: HTMLCanvasElement,state:{maxHeight:number,height:number,home:boolean,night:boolean,markers?:boolean}){
+export function scene(canvas: HTMLCanvasElement,state:{maxHeight:number,height:number,home:boolean,night:boolean,markers?:boolean,christmas?:boolean}){
 const c=canvas.getContext('2d')!
 let frame=0,alt=0,last=0,flight=0,camera=0,startHeight=0,target=0,elapsed=2000
 const valley=new Image()
 valley.src='/assets/valley.webp'
 const campus=new Image()
 campus.src='/assets/campus.webp'
-const sprite=document.createElement("canvas");sprite.width=76;sprite.height=76
+const sprite=document.createElement("canvas");sprite.width=76;sprite.height=80
 const pen=sprite.getContext("2d")!
 const r=(x:number,y:number,w:number,h:number,color:string)=>{c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))}
 const rnd=(n:number)=>Math.abs(Math.sin(n*563.1)*3475)%1
@@ -235,10 +235,10 @@ function draw(t:number){
  r(m+half-3,y-1,8,2,'#fff4bc')
  r(m+half-3,y-2,3,4,'#ffbd3a')
  }
- pen.setTransform(1,0,0,1,38,29);pen.clearRect(-38,-29,76,76);dog(pen,t,flying)
+ pen.setTransform(1,0,0,1,38,33);pen.clearRect(-38,-33,76,80);dog(pen,t,flying,!!state.christmas)
  c.save();c.imageSmoothingEnabled=false;c.translate(Math.round(dx),Math.round(dy))
  c.scale(-1,1)
- c.drawImage(sprite,-38*s,-29*s,76*s,76*s)
+ c.drawImage(sprite,-38*s,-33*s,76*s,80*s)
  // Render the interlocking mark after mirroring the dog to keep A and M legible.
  c.scale(-s,s);c.translate(5.5,.6);c.scale(.62,.62)
  c.fillStyle='#fff9e9'
@@ -257,7 +257,7 @@ frame=requestAnimationFrame(draw)
 return ()=>cancelAnimationFrame(frame)
 }
 // Side-on rough collie, painted back to front on an integer pixel grid
-function dog(c:CanvasRenderingContext2D,t:number,flying:boolean){
+function dog(c:CanvasRenderingContext2D,t:number,flying:boolean,christmas:boolean){
  const ink='#231526',fur='#b45a2e',gold='#ed9548',white='#fff9e9',shadow='#dcced0',dark='#582630'
  function poly(col:string,...p:number[]){
  c.fillStyle=col
@@ -294,10 +294,22 @@ function dog(c:CanvasRenderingContext2D,t:number,flying:boolean){
  poly(white,19,-14,21,-13,24,-9,29,-7,29,-5,23,-6)
  b(18,-11,3,3,ink);b(19,-11,1,1,'white');b(28,-8,4,3,ink);b(29,-8,1,1,shadow)
  b(23,-4,4,3,ink);b(24,-4,2,3,'#ff7992')
- b(13,-23,2,7,ink)
+ // The Christmas cap sits under the rotor. Lift its hub to clear the brim.
+ if(christmas){
+  const bob=Math.round(Math.sin(t*.009))
+  poly(ink,6,-16,8,-21,5,-20,1,-18,2,-23,8,-27,15,-26,21,-17)
+  poly('#b91534',7,-17,10,-23,5,-22,3,-21,8,-26,14,-25,20,-17)
+  poly('#f53d46',10,-18,12,-24,14,-24,18,-18)
+  b(6,-19,16,5,ink);b(7,-18,14,3,white);b(7,-16,13,1,shadow)
+  b(0,-23+bob,6,6,ink);b(1,-22+bob,4,4,white);b(1,-19+bob,3,1,shadow)
+ }
+ c.save()
+ if(christmas)c.translate(0,-6)
+ b(13,-23,2,christmas?4:7,ink)
  let len=Math.round(3+Math.abs(Math.cos(t*(flying?.045:.016)))*13)
  b(14-len,-24,len*2,3,ink);b(14-len,-23,len*2,1,white)
  b(14-len,-24,3,2,'#ba153e');b(11+len,-24,3,2,'#ba153e')
  b(11,-26,6,5,ink);b(12,-25,4,3,'#ffcb47')
+ c.restore()
  if(flying)for(let i=0;i<6;i++)b(-22+i*7,19+Math.floor((t*.05+i*9)%18),1,4,white)
 }
