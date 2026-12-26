@@ -521,3 +521,25 @@ test('Dec 26 Central midnight, answer tiers and short forms',async()=>{
  for(const [j,a] of ['sbisa cookies','CS minor','Galveston, TX','engl210','FIJI','msc fish','the century tree'].entries())
   assert.ok((await confirmGuess(j+35,a)).r>=0,a)
 })
+
+test('Daily 5 reported shorthand suggests the correct answer before scoring',async()=>{
+ for(const [i,a,title] of [
+  [28,'Northpoint','Hensel'],[28,'Lofts at wolf pen creek','Holleman / Dartmouth'],
+  [28,'JUNCTION BOYS ROAD','Junction Boys'],[28,'Simpson drill field','MSC'],
+  [28,'Jones butler','Jones Butler / Harvey Mitchell'],[28,'Welsh','Southwest Parkway / Welsh'],
+  [29,'tec cruz','Ted Cruz'],[30,"Reveille's American Grill","Rev's American Grill"],
+  [30,'Grill at pavillion','The Grill at the Pavilion'],[30,'Top of rudder','The University Club'],
+  [31,'Indoor soccer','Soccer'],[32,'Ross','Lawrence Sullivan Ross Statue'],
+  [32,'Oil','The Roughneck'],[32,'Mike Wazowski','Mike Wazowski Statue'],
+  [33,'Smith','Julie Smith'],[33,'Jim','Jim Howard'],[33,'James','Jim Howard'],
+  [33,'John','Jack Mahan'],[33,'Michael','Mike Stulce'],
+  [34,'Dominique the donkey','Dominick the Donkey'],[34,'ukrainian bell carol','Carol of the Bells']
+ ]){
+  assert.equal((await guess(i,a)).suggestion,title,a)
+  assert.ok((await confirmGuess(i,a)).r>=0,a)
+ }
+ for(const [i,a] of [[29,'Bevo'],[29,'Pete Hegseth'],[30,'Azimuth cafe'],[30,'Bagel block'],[31,'Quidditch'],[34,'This December']])
+  assert.ok((await guess(i,a)).r>=0,a)
+ for(const [i,a] of [[28,'Elephant Walk'],[28,'31'],[30,'Chipotle'],[31,'Battleship'],[33,'Alex Caruso'],[33,'Jones']])
+  assert.equal((await confirmGuess(i,a)).r,-1,a)
+})

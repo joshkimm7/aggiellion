@@ -2581,6 +2581,8 @@ const lookup = bank.map((row,i) => {
    }
    if (!raw.has(full)) raw.set(full,name)
    if (!clean.has(plain)) clean.set(plain,name)
+   // Match short Olympic given names exactly. Fuzzy matching James also caught Jones.
+   if(i===33 && ['jim','james','john','michael'].includes(plain))continue
    options.push({t,name,plain,full})
   }
  }))

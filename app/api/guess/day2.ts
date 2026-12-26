@@ -318,7 +318,7 @@ export const day2Bank: Question[] = [
   ["Einstein Bros Bagels","Einstein Bros","Einsteins","Einstein Bagels","Einstein"],
   ["1876 Burgers","1876"],
   ["Copperhead Jack's","Copperhead","Copperhead Jack"],
-  ["Rev's American Grill","Revs","Revs Grill"]
+  ["Rev's American Grill","Revs","Revs Grill","Reveille’s American Grill","Reveilles American Grill","Reveille American Grill","Reveille’s Grill"]
  ],
  [
   ["Spin N Stone Pizza","Spin N Stone","Spin and Stone"],
@@ -333,6 +333,10 @@ export const day2Bank: Question[] = [
   ["Aggie Express","Aggie Express Commons","Aggie Express Hullabaloo","Aggie Express Pavilion","AgEx"]
  ],
  [
+  ["Azimuth Cafe","Azimuth","Azimuth Café","Langford Cafe"],
+  ["Bagel Block","The Bagel Block","Bagel Blocker","Blocker Bagels"],
+  ["The Grill at the Pavilion","Grill at Pavilion","Grill at Pavillion","The Grill at the Pavillion","Pavilion Grill","Pavillion Grill"],
+  ["The University Club","University Club","Rudder","Rudder Tower","Top of Rudder","Top of Rudder Tower","Rudder Tower Restaurant","Rudder 11th Floor"],
   ["Market at Polo Road Garage","Polo Market","Market at Polo"],
   ["Market at Lamar Street","Market at Lamar","Market at Lamar St"],
   ["Whoop Coop","Whoop Co-op"],
