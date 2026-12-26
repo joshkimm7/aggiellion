@@ -7,7 +7,7 @@ for(const [i,a,r] of [[0,'MSC',0],[0,'Zach',1],[0,'Evans',2],[0,'Blocker',3],[0,
 }
 test('reveille tier has exactly one answer per question',async()=>{
  const data=await(await GET()).json()
- assert.equal(data.bank.length,35)
+ assert.equal(data.bank.length,42)
  for(const item of data.bank)assert.equal(item.tiers[4].length,1)
 })
 
@@ -507,4 +507,17 @@ test('share link encodes, decodes, renders card and rejects invalid codes',async
  }
  const withPct=await (await renderSharePage(code,'https://aggiellion.com/s/'+code,mockDb)).text()
  assert.ok(withPct.includes("Better than 70% of today&#39;s players"))
+})
+
+test('Dec 26 Central midnight, answer tiers and short forms',async()=>{
+ assert.equal(getDailyInfo(new Date('2026-12-26T06:00:00Z')).dayNum,6)
+ assert.deepEqual(questionsFor(6),[35,36,37,38,39,40,41])
+ const {day6Bank}=await import('./app/api/guess/day6.ts')
+ for(const [j,row] of day6Bank.entries()){
+  for(const [t,group] of row.slice(1).entries())
+   for(const a of group.flat())assert.equal((await confirmGuess(j+35,a)).r,t,a)
+  assert.equal((await guess(j+35,'xxxqqqzzz')).r,-1)
+ }
+ for(const [j,a] of ['sbisa cookies','CS minor','Galveston, TX','engl210','FIJI','msc fish','the century tree'].entries())
+  assert.ok((await confirmGuess(j+35,a)).r>=0,a)
 })

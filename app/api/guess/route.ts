@@ -1,3 +1,4 @@
+import {day6Bank} from './day6.ts'
 import {day5Bank} from './day5.ts'
 import { day4Bank } from './day4.ts'
 import { day2Bank } from './day2.ts'
@@ -2054,7 +2055,7 @@ const bank: Array<[string, Entry[], Entry[], Entry[], Entry[], [Entry]]> = [
  ]
 ]
 
-bank.push(...day2Bank, ...day3Bank, ...day4Bank, ...day5Bank)
+bank.push(...day2Bank, ...day3Bank, ...day4Bank, ...day5Bank, ...day6Bank)
 // Additional undergraduate catalog and Get Involved entries for flight 2.
 const additionalCourses: [string,string][] = [
  ["MARR 102", "Engine Room Resource Management and Dynamics"],
@@ -2342,6 +2343,16 @@ function norm(s: string, qIdx = -1, stripDescriptors = true): string {
   .replace(/['’`+.,()/-]+/g, ' ')
   .replace(/\s+/g, ' ')
   .trim()
+ if(qIdx>=35&&qIdx<=41){
+  v=v.replace(/^the /,'')
+  if(qIdx===35)v=v.replace(/^(?:sbisa|commons|duncan) /,'').replace(/s$/,'')
+  if(qIdx===36)v=v.replace(/^minor in /,'').replace(/ minor$/,'')
+  if(qIdx===37)v=v.replace(/ (?:tx|texas|campus)$/,'')
+  if(qIdx===38)v=v.replace(/^(?:engl|eng|english) *(\d{3})\b.*$/,'$1')
+  if(qIdx===39)v=v.replace(/ (?:national |international )?(?:frat|fraternity)(?: inc)?$/,'')
+  if(qIdx===40)v=v.replace(/freshmen/g,'freshman').replace(/^msc /,'').replace(/ flo$/,'')
+  return v.replace(/ and /g,'').replace(/[^a-z0-9]/g,'')
+ }
  if(qIdx>=28&&qIdx<=34){
   if(stripDescriptors){
    if(qIdx===28)v=v.replace(/^(?:the |bus stop )/,'').replace(/ (?:bus stop|stop|inbound|outbound)$/,'').replace(/ (and|at) /g,' ')
