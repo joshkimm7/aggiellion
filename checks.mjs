@@ -7,7 +7,7 @@ for(const [i,a,r] of [[0,'MSC',0],[0,'Zach',1],[0,'Evans',2],[0,'Blocker',3],[0,
 }
 test('reveille tier has exactly one answer per question',async()=>{
  const data=await(await GET()).json()
- assert.equal(data.bank.length,42)
+ assert.equal(data.bank.length,49)
  for(const item of data.bank)assert.equal(item.tiers[4].length,1)
 })
 
@@ -542,4 +542,16 @@ test('Daily 5 reported shorthand suggests the correct answer before scoring',asy
   assert.ok((await guess(i,a)).r>=0,a)
  for(const [i,a] of [[28,'Elephant Walk'],[28,'31'],[30,'Chipotle'],[31,'Battleship'],[33,'Alex Caruso'],[33,'Jones']])
   assert.equal((await confirmGuess(i,a)).r,-1,a)
+})
+
+test('Dec 27 Central midnight, question order and confirmed tiers',async()=>{
+ assert.equal(getDailyInfo(new Date('2026-12-27T06:00:00Z')).dayNum,7)
+ assert.deepEqual(questionsFor(7),[42,43,44,45,46,47,48])
+ const {day7Bank}=await import('./app/api/guess/day7.ts')
+ for(const [j,row] of day7Bank.entries()){
+  for(const [t,group] of row.slice(1).entries())
+   for(const a of group.flat())assert.equal((await confirmGuess(j+42,a)).r,t,a)
+  assert.equal((await guess(j+42,'xxxqqqzzz')).r,-1)
+ }
+ assert.ok((await confirmGuess(43,'Dr. JD Kim')).r>=0)
 })

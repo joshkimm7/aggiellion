@@ -1,3 +1,4 @@
+import {day7Bank} from './day7.ts'
 import {day6Bank} from './day6.ts'
 import {day5Bank} from './day5.ts'
 import { day4Bank } from './day4.ts'
@@ -2055,7 +2056,7 @@ const bank: Array<[string, Entry[], Entry[], Entry[], Entry[], [Entry]]> = [
  ]
 ]
 
-bank.push(...day2Bank, ...day3Bank, ...day4Bank, ...day5Bank, ...day6Bank)
+bank.push(...day2Bank, ...day3Bank, ...day4Bank, ...day5Bank, ...day6Bank, ...day7Bank)
 // Additional undergraduate catalog and Get Involved entries for flight 2.
 const additionalCourses: [string,string][] = [
  ["MARR 102", "Engine Room Resource Management and Dynamics"],
@@ -2343,6 +2344,7 @@ function norm(s: string, qIdx = -1, stripDescriptors = true): string {
   .replace(/['’`+.,()/-]+/g, ' ')
   .replace(/\s+/g, ' ')
   .trim()
+ if(qIdx===43)v=v.replace(/^(?:professor|prof|dr|doctor) /,'')
  if(qIdx>=35&&qIdx<=41){
   v=v.replace(/^the /,'')
   if(qIdx===35)v=v.replace(/^(?:sbisa|commons|duncan) /,'').replace(/s$/,'')
