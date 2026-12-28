@@ -7,7 +7,7 @@ for(const [i,a,r] of [[0,'MSC',0],[0,'Zach',1],[0,'Evans',2],[0,'Blocker',3],[0,
 }
 test('reveille tier has exactly one answer per question',async()=>{
  const data=await(await GET()).json()
- assert.equal(data.bank.length,49)
+ assert.equal(data.bank.length,56)
  for(const item of data.bank)assert.equal(item.tiers[4].length,1)
 })
 
@@ -554,4 +554,16 @@ test('Dec 27 Central midnight, question order and confirmed tiers',async()=>{
   assert.equal((await guess(j+42,'xxxqqqzzz')).r,-1)
  }
  assert.ok((await confirmGuess(43,'Dr. JD Kim')).r>=0)
+})
+
+test('Dec 28 Central midnight and all seven answer groups',async()=>{
+ assert.equal(getDailyInfo(new Date('2026-12-28T06:00:00Z')).dayNum,8)
+ assert.deepEqual(questionsFor(8),[49,50,51,52,53,54,55])
+ const {day8Bank}=await import('./app/api/guess/day8.ts')
+ assert.equal(day8Bank[3].slice(1).flat().length,48)
+ for(const [j,row] of day8Bank.entries()){
+  for(const [t,group] of row.slice(1).entries())
+   for(const a of group.flat())assert.equal((await confirmGuess(j+49,a)).r,t,a)
+ }
+ assert.equal((await confirmGuess(52,'Michigan')).r,-1)
 })

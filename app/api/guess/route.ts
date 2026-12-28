@@ -1,3 +1,4 @@
+import {day8Bank} from './day8.ts'
 import {day7Bank} from './day7.ts'
 import {day6Bank} from './day6.ts'
 import {day5Bank} from './day5.ts'
@@ -2056,7 +2057,7 @@ const bank: Array<[string, Entry[], Entry[], Entry[], Entry[], [Entry]]> = [
  ]
 ]
 
-bank.push(...day2Bank, ...day3Bank, ...day4Bank, ...day5Bank, ...day6Bank, ...day7Bank)
+bank.push(...day2Bank, ...day3Bank, ...day4Bank, ...day5Bank, ...day6Bank, ...day7Bank, ...day8Bank)
 // Additional undergraduate catalog and Get Involved entries for flight 2.
 const additionalCourses: [string,string][] = [
  ["MARR 102", "Engine Room Resource Management and Dynamics"],
