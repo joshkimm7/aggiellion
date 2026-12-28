@@ -15,6 +15,7 @@ export const day8Bank: Question[] = [
    ["The Rev", "Rev Northgate", "Rev", "Rev Northgate Student Living", "Rev apartments", "Rev apts"]
   ],
   [
+   ["The J", "the jay", "jay", "j", "The J apartments", "The J apts"],
    ["Ion College Station", "Ion", "The Ion", "Ion Northgate", "Ion at Northgate", "Ion apartments", "Ion apts"],
    ["The Retreat at College Station", "Retreat", "Retreat apartments", "Retreat apts"],
    ["Aspire College Station", "Aspire", "Aspire apartments", "Aspire apts"],
