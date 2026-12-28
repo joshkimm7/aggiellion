@@ -2487,7 +2487,8 @@ function indexFaculty(index:FacultyIndex,key:string,match:FacultyMatch){
 }
 
 // Index once so the expanded football bank does not need re-normalizing per guess.
-const lookup = bank.map((row,i) => {
+function buildLookup(i:number) {
+ const row=bank[i]
  const raw = new Map<string,string>(), clean = new Map<string,string>()
  const exact = new Map<string,number>()
  const options: Array<{t:number,name:string,plain:string,full:string}> = []
@@ -2596,7 +2597,10 @@ const lookup = bank.map((row,i) => {
   return [key+':'+target,{target,key,name:o.name,mask:letterMask(target)}] as const
  }))).values()] : []
  return {raw,clean,options,facultyOptions,exact,facultyExplicit,facultyAliases}
-})
+}
+// Build each question index once per worker, on its first guess.
+const indices: ReturnType<typeof buildLookup>[]=[]
+function lookup(i:number){return indices[i] ??= buildLookup(i)}
 
 // A letter-presence difference is a safe lower bound: a single edit can
 // change at most two distinct letters. A transposition changes none.
@@ -2636,7 +2640,7 @@ function boundedDistance(a:string,b:string,cap:number,rows:Int16Array[]):number{
  return prev[n]
 }
 function facultySuggestion(input:string,rawInput:string):string|undefined{
- const options=lookup[14].facultyOptions
+ const options=lookup(14).facultyOptions
  const inputs=[...new Set([input,rawInput])]
  const closest=new Map<string,string>()
  let best=Infinity
@@ -2680,7 +2684,7 @@ export async function POST(req: Request) {
  const row = bank[i]
  if (!Number.isInteger(i) || !row) return Response.json({}, { status: 400 })
  const typed=typeof a==='string'?a.trim():''
- const {raw,clean,options,exact,facultyExplicit,facultyAliases}=lookup[i]
+ const {raw,clean,options,exact,facultyExplicit,facultyAliases}=lookup(i)
  // The second Enter sends the suggestion verbatim. Ignore case here,
  // but keep the original punctuation and spacing for direct matches.
  const tier=exact.get(typed.toLowerCase())
