@@ -145,3 +145,5 @@ nav{flex-wrap:wrap;justify-content:flex-end}
 .endActions .shareBtn{background:#ffc955;color:#1a1115;border:2px solid #1a1115;box-shadow:0 4px #8f6315;display:inline-flex;align-items:center;justify-content:center;gap:7px}
 .endActions .shareBtn svg{width:15px;height:15px;flex-shrink:0}
 @media(max-width:520px){.endActions3{grid-template-columns:1fr}}
+
+.menuList .infoLink{display:block;width:100%;padding:13px 16px;font-family:AggieArcade,system-ui;letter-spacing:.6px;background:#201124cc;border:1px solid #ffffff38;box-shadow:0 4px #110615;color:#fff8ed;text-decoration:none;text-align:center}
