@@ -325,7 +325,7 @@ return <main className={night?'night':'day'}>
  </button>
 </div>
 {mode==='home'?<>
-<section className="title"><div>TEXAS A&M TRIVIA</div><h1>AGGIELLION</h1><strong className="heroSub">How high can Reveille fly?</strong></section>
+<section className="title"><div>TEXAS A&M TRIVIA</div><h1>AGGIELLION</h1></section>
 <footer className="homeMenu">
  <button className="primary" onClick={()=>start()}>PLAY</button>
  <div className="dailyTag">DAILY GAME #{daily.dayNum}</div>
