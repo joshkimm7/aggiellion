@@ -1,6 +1,6 @@
 # Aggiellion
 
-[Play Aggiellion](https://aggiellion.com/) — a free Texas A&M daily guessing game for Aggies. See the [game overview](https://aggiellion.com/about/) and [rules](https://aggiellion.com/how-to-play/).
+[Play Aggiellion](https://aggiellion.com/) — a free Texas A&M daily guessing game for Aggies.
 
 Seven Texas A&M trivia rounds, 25 seconds each. Rarer answers lift Reveille higher. All seven rounds contribute to your total, up to 700 feet. Each foot adds one point. Fish, Sophomore, Junior, Senior and Reveille award 10, 30, 60, 85 and 100 respectively.
 

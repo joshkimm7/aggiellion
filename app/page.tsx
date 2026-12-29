@@ -478,7 +478,6 @@ return <main className={night?'night':'day'}>
   <button onClick={()=>toggleSound()}>{sound?'Sound: On':'Sound: Muted'}</button>
   <button onClick={()=>openPanel('settings',true)}>Settings</button>
   <button onClick={()=>openPanel('help',true)}>How to play</button>
-  {mode==='home'&&<a className="infoLink" href="/about/">About Aggiellion</a>}
   {mode!=='home'&&<button onClick={()=>start()}>Restart run</button>}
   {mode!=='home'&&<button onClick={goHome}>Home</button>}
   {mode==='home'&&<button onClick={()=>{clickTone();setPanel('none')}}>Close</button>}
